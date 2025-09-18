@@ -1,0 +1,45 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+[Table("orders")]
+public class Order
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    [Column("id")]
+    public int Id { get; set; }
+
+    [ForeignKey("User")]
+    [Column("user_id")]
+    public int UserId { get; set; }
+
+    [Column("total_amount", TypeName = "decimal(10,2)")]
+    public decimal TotalAmount { get; set; }
+
+    [Column("status")]
+    public OrderStatus Status { get; set; } = OrderStatus.PENDING;
+
+    [Required]
+    [MaxLength(500)]
+    [Column("shipping_address")]
+    public required string ShippingAddress { get; set; }
+
+    [Required]
+    [MaxLength(20)]
+    [Column("phone")]
+    public required string Phone { get; set; }
+
+    [MaxLength(1000)]
+    [Column("note")]
+    public string? Note { get; set; }
+
+    [Column("create_at")]
+    public DateTime CreateAt { get; set; } = DateTime.UtcNow;
+
+    [Column("update_at")]
+    public DateTime? UpdateAt { get; set; }
+
+    // Navigation properties
+    public virtual User? User { get; set; }
+    public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+}

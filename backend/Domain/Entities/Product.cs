@@ -1,0 +1,44 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+[Table("products")]
+public class Product
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    [Column("id")]
+    public int Id { get; set; }
+
+    [Required]
+    [ForeignKey("Category")]
+    [Column("category_id")]
+    public int CategoryId { get; set; }
+
+    [Required]
+    [MaxLength(200)]
+    [Column("name")]
+    public required string Name { get; set; }
+
+    [MaxLength(1000)]
+    [Column("description")]
+    public string? Description { get; set; }
+
+    [Column("price", TypeName = "decimal(10,2)")]
+    public decimal Price { get; set; }
+
+    [Column("stock_quantity")]
+    public int StockQuantity { get; set; } = 0;
+
+    [Column("is_active")]
+    public bool IsActive { get; set; } = false;
+
+    [Column("create_at")]
+    public DateTime CreateAt { get; set; } = DateTime.UtcNow;
+
+    [Column("update_at")]
+    public DateTime? UpdateAt { get; set; }
+
+    // Navigation properties
+    public virtual Category? Category { get; set; }
+    public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+}
