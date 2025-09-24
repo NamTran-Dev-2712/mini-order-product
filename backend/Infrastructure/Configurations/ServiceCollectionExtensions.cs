@@ -1,4 +1,6 @@
 
+using FluentValidation.AspNetCore;
+
 public static class ServiceCollectionExtensions
 {
     public static void AddSwagger(this IServiceCollection services)
@@ -31,6 +33,25 @@ public static class ServiceCollectionExtensions
                       .AllowAnyMethod()
                       .AllowAnyHeader();
             });
+        });
+    }
+
+    [Obsolete]
+    public static void AddConfigControllers(this IServiceCollection services)
+    {
+        services.AddControllers().AddFluentValidation(fv =>
+        {
+            fv.RegisterValidatorsFromAssemblyContaining<Program>();
+            fv.AutomaticValidationEnabled = true;
+            fv.ImplicitlyValidateChildProperties = true;
+        }).ConfigureApiBehaviorOptions(options =>
+        {
+            options.SuppressModelStateInvalidFilter = true;
+        });
+
+        services.AddControllers(options =>
+        {
+            options.Filters.Add<ValidationFilterAttribute>();
         });
     }
 }

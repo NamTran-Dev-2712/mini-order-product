@@ -14,8 +14,8 @@ public class AuthController : BaseController
     }
 
     [HttpPost("register")]
-    public IActionResult Register()
+    public IActionResult Register([FromBody] RegisterRequest request)
     {
-        return Success(_passwordHasherService.HashPassword("password"), "Register success");
+        return Success("Register success", "haha");
     }
 }

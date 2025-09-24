@@ -1,6 +1,4 @@
 
-using Microsoft.EntityFrameworkCore;
-
 var builder = WebApplication.CreateBuilder(args);
 
 // setup swagger
@@ -12,7 +10,8 @@ builder.Services.AddCorsPolicy(builder.Configuration);
 // infrastructure services
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-builder.Services.AddControllers();
+// config controllers
+builder.Services.AddConfigControllers();
 
 var app = builder.Build();
 
