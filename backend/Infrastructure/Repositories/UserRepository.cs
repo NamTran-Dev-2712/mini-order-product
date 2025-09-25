@@ -1,4 +1,6 @@
 
+using Microsoft.EntityFrameworkCore;
+
 public class UserRepository : IUserRepository
 {
     private readonly ApplicationDbContext _context;
@@ -17,8 +19,18 @@ public class UserRepository : IUserRepository
         return await _context.SaveChangesAsync();
     }
 
+    public async Task<User?> GetUserByEmailAsync(string email)
+    {
+        return await _context.Users.FirstOrDefaultAsync(x => x.Email == email);
+    }
+
     public async Task<User?> GetUserByIdAsync(int id)
     {
         return await _context.Users.FindAsync(id);
+    }
+
+    public async Task<User?> GetUserByUsernameAsync(string username)
+    {
+        return await _context.Users.FirstOrDefaultAsync(x => x.Username == username);
     }
 }

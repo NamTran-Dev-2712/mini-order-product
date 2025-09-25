@@ -8,6 +8,13 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
+        // repositores
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // services
+        services.AddScoped<IAuthService, AuthService>();
+
         // hash password service
         services.AddScoped<IPasswordHasherService, BCryptPasswordHasherService>();
     }

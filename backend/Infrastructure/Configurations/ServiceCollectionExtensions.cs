@@ -42,8 +42,9 @@ public static class ServiceCollectionExtensions
         services.AddControllers().AddFluentValidation(fv =>
         {
             fv.RegisterValidatorsFromAssemblyContaining<Program>();
-            fv.AutomaticValidationEnabled = true;
+            fv.AutomaticValidationEnabled = false;
             fv.ImplicitlyValidateChildProperties = true;
+            fv.ImplicitlyValidateRootCollectionElements = true;
         }).ConfigureApiBehaviorOptions(options =>
         {
             options.SuppressModelStateInvalidFilter = true;
