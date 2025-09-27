@@ -16,11 +16,37 @@ public class AuthService : IAuthService
         {
             Username = request.Username,
             Email = request.Email,
-            Password = _passwordHasherService.HashPassword(request.Password),
+            Password = request.Password,
             FullName = request.FullName
         };
 
         await _uow.Users.CreateUserAsync(user);
         return user.Id;
+    }
+
+    public async Task<LoginResponse> LoginAsync(LoginRequest request)
+    {
+        var user = await _uow.Users.GetUserByUsernameAsync(request.Username);
+        if (user == null)
+        {
+            throw new Exception("User not found");
+        }
+
+        bool checkPassword = _passwordHasherService.VerifyPassword(request.Password, user.Password);
+
+        if (!checkPassword)
+        {
+            throw new Exception("Invalid password");
+        }
+
+        LoginResponse response = new LoginResponse
+        {
+            UserId = user.Id,
+            Username = user.Username,
+            Email = user.Email,
+            FullName = user.FullName
+        };
+
+        return response;
     }
 }

@@ -2,11 +2,10 @@ public class BCryptPasswordHasherService : IPasswordHasherService
 {
     public string HashPassword(string password)
     {
-        // WorkFactor too high can cause issues with performance (12 is a good balance)
-        return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12);
+        return BCrypt.Net.BCrypt.HashPassword(password);
     }
 
-    public bool VerifyPassword(string hashedPassword, string providedPassword)
+    public bool VerifyPassword(string providedPassword, string hashedPassword)
     {
         return BCrypt.Net.BCrypt.Verify(providedPassword, hashedPassword);
     }

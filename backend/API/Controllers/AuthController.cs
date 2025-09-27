@@ -34,4 +34,23 @@ public class AuthController : BaseController
         var user = await _authService.RegisterAsync(request);
         return Success(user, "Register success");
     }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, [FromServices] IValidator<LoginRequest> validator)
+    {
+        var validationResult = await validator.ValidateAsync(request);
+
+        if (!validationResult.IsValid)
+        {
+            var modelState = new ModelStateDictionary();
+            foreach (var error in validationResult.Errors)
+            {
+                modelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            return ValidationErrors(modelState);
+        }
+
+        LoginResponse response = await _authService.LoginAsync(request);
+        return Success(response, "Login success");
+    }
 }
