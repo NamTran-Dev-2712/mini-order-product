@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -8,12 +9,16 @@ public class AuthController : BaseController
 {
     private readonly ApplicationDbContext _context;
     private readonly IPasswordHasherService _passwordHasherService;
+    private readonly IJwtService _jwtService;
+    private readonly ICookieService _cookieService;
     private readonly IAuthService _authService;
 
-    public AuthController(ApplicationDbContext context, IPasswordHasherService passwordHasherService, IAuthService authService)
+    public AuthController(ApplicationDbContext context, IPasswordHasherService passwordHasherService, IJwtService jwtService, ICookieService cookieService, IAuthService authService)
     {
         _context = context;
         _passwordHasherService = passwordHasherService;
+        _jwtService = jwtService;
+        _cookieService = cookieService;
         _authService = authService;
     }
 
@@ -51,6 +56,21 @@ public class AuthController : BaseController
         }
 
         LoginResponse response = await _authService.LoginAsync(request);
+
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, response.FullName),
+            new Claim(ClaimTypes.Email, response.Email),
+            new Claim(ClaimTypes.NameIdentifier, response.UserId.ToString()),
+            new Claim(ClaimTypes.Role, response.Role)
+        };
+
+        var accessToken = _jwtService.GenerateAccessToken(claims);
+        var refreshToken = _jwtService.GenerateRefreshToken(claims);
+
+        // set token in cookie
+        _cookieService.SetAuthCookie(Response, accessToken, refreshToken);
+
         return Success(response, "Login success");
     }
 }
