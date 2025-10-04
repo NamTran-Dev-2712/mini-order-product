@@ -1,8 +1,5 @@
-"use client";
-
-import * as React from "react";
 import { Menu } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "~/components/ui/sheet";
 
@@ -11,9 +8,12 @@ const navItems = [
   { label: "Sản phẩm", href: "/products" },
   { label: "Về chúng tôi", href: "/about" },
   { label: "Liên hệ", href: "/contact" },
+  { label: "Blog", href: "/blog" },
 ];
 
 const Header = () => {
+  const navigate = useNavigate();
+
   return (
     <header className="border-b">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -37,8 +37,10 @@ const Header = () => {
 
         {/* Nút đăng ký / đăng nhập */}
         <div className="hidden md:flex gap-2">
-          <Button variant="outline">Đăng nhập</Button>
-          <Button>Đăng ký</Button>
+          <Button variant="outline" onClick={() => navigate("/login")}>
+            Đăng nhập
+          </Button>
+          <Button onClick={() => navigate("/register")}>Đăng ký</Button>
         </div>
 
         {/* Menu mobile */}

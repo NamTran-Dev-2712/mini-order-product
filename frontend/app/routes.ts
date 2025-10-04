@@ -6,8 +6,19 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
+  // client routes
   layout("./layouts/client/client.layout.tsx", [
+    // public routes
     index("./routes/public/home.tsx"),
     route("about", "./routes/public/about.tsx"),
+    route("contact", "./routes/public/contact.tsx"),
+    route("blog", "./routes/public/blog/blog.tsx"),
+    route("blog/:id", "./routes/public/blog/blog.$id.tsx"),
+  ]),
+
+  // auth routes
+  layout("./layouts/auth/auth.layout.tsx", [
+    route("login", "./routes/auth/login.tsx"),
+    route("register", "./routes/auth/register.tsx"),
   ]),
 ] satisfies RouteConfig;
