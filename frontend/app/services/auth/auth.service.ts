@@ -1,0 +1,29 @@
+import api from "~/configs/axios.config";
+import type { RegisterRequest } from "./dto/register.request";
+import type {
+  ApiResponse,
+  ApiResponseError,
+} from "~/types/global/api.response";
+
+export const authSerivce = {
+  register: async (
+    registerRequest: RegisterRequest,
+  ): Promise<ApiResponse<number | null>> => {
+    try {
+      const res = await api.post<ApiResponse<number | null>>(
+        "/auth/register",
+        registerRequest,
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+};
