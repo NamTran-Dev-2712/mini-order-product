@@ -11,8 +11,44 @@ import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import SocialLogin from "../social-login";
 import { Link } from "react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  loginSchema,
+  type LoginSchema,
+} from "~/lib/validation/auth/login.schema";
+import type { LoginRequest } from "~/services/auth/dto/login.request";
+import { authSerivce } from "~/services/auth/auth.service";
+import { toast } from "sonner";
 
 const Login = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginSchema>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+    mode: "onSubmit",
+  });
+
+  const handleFormSubmit = handleSubmit(async (data) => {
+    const request: LoginRequest = {
+      username: data.username,
+      password: data.password,
+    };
+
+    const res = await authSerivce.login(request);
+    if (res.success) {
+      toast.success("Đăng nhập thành công");
+    } else {
+      toast.error("Username hoặc mật khẩu không chính xác");
+    }
+  });
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-gray-50 to-gray-100 px-4">
       <Card className="w-full max-w-md shadow-lg rounded-2xl">
@@ -24,23 +60,43 @@ const Login = () => {
         </CardHeader>
 
         <CardContent>
-          <form className="space-y-4">
+          <form className="space-y-4" onSubmit={handleFormSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="email-or-username">Email hoặc username</Label>
+              <Label htmlFor="email-or-username">Username</Label>
               <Input
                 id="email-or-username"
                 type="text"
-                placeholder="example@email.com hoặc username"
+                placeholder="Username"
+                {...register("username")}
               />
+              {errors.username && (
+                <p className="text-red-500 text-sm">
+                  {errors.username.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Mật khẩu</Label>
-              <Input id="password" type="password" placeholder="••••••••" />
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                {...register("password")}
+              />
+              {errors.password && (
+                <p className="text-red-500 text-sm">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
-            <Button type="submit" className="w-full mt-2">
-              Đăng nhập
+            <Button
+              type="submit"
+              className="w-full mt-2"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
             </Button>
 
             <div className="text-right text-sm">

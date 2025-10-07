@@ -1,3 +1,5 @@
+using Application.Common.Exceptions;
+
 public class ExceptionMiddleware
 {
     private readonly RequestDelegate _next;
@@ -14,6 +16,16 @@ public class ExceptionMiddleware
         try
         {
             await _next(context);
+        }
+        catch (BadRequestException ex)
+        {
+            _logger.LogWarning(ex, "Bad Request: {Message}", ex.Message);
+
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+            var response = ApiResponse<string>.Fail(ex.Message);
+            await context.Response.WriteAsJsonAsync(response);
         }
         catch (Exception ex)
         {

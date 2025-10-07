@@ -21,7 +21,8 @@ public static class ServiceCollectionExtensions
             {
                 policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
                       .AllowAnyMethod()
-                      .AllowAnyHeader();
+                      .AllowAnyHeader()
+                      .AllowCredentials();
             });
         });
 
@@ -29,9 +30,10 @@ public static class ServiceCollectionExtensions
         {
             options.AddPolicy("Development", policy =>
             {
-                policy.AllowAnyOrigin()
+                policy.WithOrigins(allowedOrigins ?? Array.Empty<string>())
                       .AllowAnyMethod()
-                      .AllowAnyHeader();
+                      .AllowAnyHeader()
+                      .AllowCredentials();
             });
         });
     }

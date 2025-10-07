@@ -4,6 +4,8 @@ import type {
   ApiResponse,
   ApiResponseError,
 } from "~/types/global/api.response";
+import type { LoginResponse } from "./dto/login.response";
+import type { LoginRequest } from "./dto/login.request";
 
 export const authSerivce = {
   register: async (
@@ -13,6 +15,27 @@ export const authSerivce = {
       const res = await api.post<ApiResponse<number | null>>(
         "/auth/register",
         registerRequest,
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
+  login: async (
+    loginRequest: LoginRequest,
+  ): Promise<ApiResponse<LoginResponse | null>> => {
+    try {
+      const res = await api.post<ApiResponse<LoginResponse | null>>(
+        "/auth/login",
+        loginRequest,
       );
       return res.data;
     } catch (error) {

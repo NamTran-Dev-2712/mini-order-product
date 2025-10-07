@@ -11,6 +11,7 @@ const api: AxiosInstance = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 10000,
+  withCredentials: true,
 });
 
 api.interceptors.response.use(

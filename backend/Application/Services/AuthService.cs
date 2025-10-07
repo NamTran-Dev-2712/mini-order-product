@@ -1,4 +1,6 @@
 
+using Application.Common.Exceptions;
+
 public class AuthService : IAuthService
 {
     private readonly IUnitOfWork _uow;
@@ -29,14 +31,14 @@ public class AuthService : IAuthService
         var user = await _uow.Users.GetUserByUsernameAsync(request.Username);
         if (user == null)
         {
-            throw new Exception("User not found");
+            throw new BadRequestException("User not found");
         }
 
         bool checkPassword = _passwordHasherService.VerifyPassword(request.Password, user.Password);
 
         if (!checkPassword)
         {
-            throw new Exception("Invalid password");
+            throw new BadRequestException("Invalid password");
         }
 
         LoginResponse response = new LoginResponse
