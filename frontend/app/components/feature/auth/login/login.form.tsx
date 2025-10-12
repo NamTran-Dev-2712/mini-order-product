@@ -10,7 +10,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import SocialLogin from "../social-login";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -20,6 +20,8 @@ import {
 import type { LoginRequest } from "~/services/auth/dto/login.request";
 import { authSerivce } from "~/services/auth/auth.service";
 import { toast } from "sonner";
+import { useAppDispatch } from "~/hooks/redux";
+import { login } from "~/store/auth/auth.slice";
 
 const Login = () => {
   const {
@@ -35,6 +37,9 @@ const Login = () => {
     mode: "onSubmit",
   });
 
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
   const handleFormSubmit = handleSubmit(async (data) => {
     const request: LoginRequest = {
       username: data.username,
@@ -42,8 +47,10 @@ const Login = () => {
     };
 
     const res = await authSerivce.login(request);
-    if (res.success) {
+    if (res.success && res.data) {
+      dispatch(login(res.data));
       toast.success("Đăng nhập thành công");
+      navigate("/");
     } else {
       toast.error("Username hoặc mật khẩu không chính xác");
     }
