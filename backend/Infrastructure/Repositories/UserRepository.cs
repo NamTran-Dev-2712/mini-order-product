@@ -12,11 +12,10 @@ public class UserRepository : IUserRepository
         this.passwordHasherService = passwordHasherService;
     }
 
-    public async Task<int> CreateUserAsync(User user)
+    public void CreateUserAsync(User user)
     {
         user.Password = passwordHasherService.HashPassword(user.Password);
         _context.Users.Add(user);
-        return await _context.SaveChangesAsync();
     }
 
     public async Task<User?> GetUserByEmailAsync(string email)

@@ -19,6 +19,11 @@ public class Product
     [Column("name")]
     public required string Name { get; set; }
 
+    [Required]
+    [MaxLength(100)]
+    [Column("slug")]
+    public required string Slug { get; set; }
+
     [MaxLength(1000)]
     [Column("description")]
     public string? Description { get; set; }

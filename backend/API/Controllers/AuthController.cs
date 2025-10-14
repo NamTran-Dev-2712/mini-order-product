@@ -7,16 +7,12 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 [Route("api/auth")]
 public class AuthController : BaseController
 {
-    private readonly ApplicationDbContext _context;
-    private readonly IPasswordHasherService _passwordHasherService;
     private readonly IJwtService _jwtService;
     private readonly ICookieService _cookieService;
     private readonly IAuthService _authService;
 
-    public AuthController(ApplicationDbContext context, IPasswordHasherService passwordHasherService, IJwtService jwtService, ICookieService cookieService, IAuthService authService)
+    public AuthController(IJwtService jwtService, ICookieService cookieService, IAuthService authService)
     {
-        _context = context;
-        _passwordHasherService = passwordHasherService;
         _jwtService = jwtService;
         _cookieService = cookieService;
         _authService = authService;

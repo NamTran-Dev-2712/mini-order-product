@@ -18,5 +18,9 @@ public class ApplicationDbContext : DbContext
     {
         // config (optional)
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Category>()
+        .HasIndex(c => new { c.Name, c.Slug })
+        .IsUnique();
     }
 }

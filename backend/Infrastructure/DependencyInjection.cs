@@ -44,10 +44,12 @@ public static class DependencyInjection
 
         // repositores
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICategoryService, CategoryService>();
 
         // hash password service
         services.AddScoped<IPasswordHasherService, BCryptPasswordHasherService>();
@@ -57,5 +59,8 @@ public static class DependencyInjection
 
         // cookie service
         services.AddScoped<ICookieService, CookieService>();
+
+        // slug service
+        services.AddScoped<ISlugService, SlugService>();
     }
 }

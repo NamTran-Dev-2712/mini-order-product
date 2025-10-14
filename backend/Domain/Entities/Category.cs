@@ -18,6 +18,11 @@ public class Category
     [Column("name")]
     public required string Name { get; set; }
 
+    [Required]
+    [MaxLength(100)]
+    [Column("slug")]
+    public required string Slug { get; set; }
+
     [MaxLength(500)]
     [Column("description")]
     public string? Description { get; set; }

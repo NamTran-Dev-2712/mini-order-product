@@ -1,0 +1,4 @@
+public interface ISlugService
+{
+    string GenerateSlug(string text);
+}
