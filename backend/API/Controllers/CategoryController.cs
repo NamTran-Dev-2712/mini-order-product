@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -6,16 +7,15 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 [Route("api/category")]
 public class CategoryController : BaseController
 {
-    private readonly ApplicationDbContext _context;
     private readonly ICategoryService _categoryService;
 
-    public CategoryController(ApplicationDbContext context, ICategoryService categoryService)
+    public CategoryController(ICategoryService categoryService)
     {
-        _context = context;
         _categoryService = categoryService;
     }
 
     [HttpPost("")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequest request, [FromServices] IValidator<CreateCategoryRequest> validator)
     {
         var validationResult = await validator.ValidateAsync(request);

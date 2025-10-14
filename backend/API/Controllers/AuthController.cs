@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -68,5 +69,38 @@ public class AuthController : BaseController
         _cookieService.SetAuthCookie(Response, accessToken, refreshToken);
 
         return Success(response, "Login success");
+    }
+
+    [HttpGet("profile")]
+    [Authorize]
+    public async Task<IActionResult> GetProfile()
+    {
+        var userId = HttpContext.GetUserId();
+
+        if (userId == null)
+            return Unauthorized("Invalid token");
+
+        var user = await _authService.GetUserIdAsync(userId.Value);
+
+        if (user == null)
+            return NotFound("User not found");
+
+        var response = new LoginResponse
+        {
+            UserId = user.Id,
+            Email = user.Email,
+            FullName = user.FullName,
+            Role = user.Role.ToString(),
+            Username = user.Username
+        };
+
+        return Success(response, "Profile success");
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        _cookieService.DeleteAuthCookie(Response);
+        return Success("Logout success");
     }
 }

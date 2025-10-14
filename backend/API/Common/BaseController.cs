@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 [Route("api/[controller]")]
 public abstract class BaseController : ControllerBase
 {
+    protected IActionResult Success(string message = "")
+        => Ok(ApiResponse<string>.Ok(message));
+
     protected IActionResult Success<T>(T data, string message = "")
         => Ok(ApiResponse<T>.Ok(data, message));
 

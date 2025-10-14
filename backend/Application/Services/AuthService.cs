@@ -53,4 +53,10 @@ public class AuthService : IAuthService
 
         return response;
     }
+
+    public async Task<User?> GetUserIdAsync(int id)
+    {
+        var user = await _uow.Users.GetUserByIdAsync(id);
+        return user;
+    }
 }
