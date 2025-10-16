@@ -2,6 +2,7 @@ import {
   type RouteConfig,
   index,
   layout,
+  prefix,
   route,
 } from "@react-router/dev/routes";
 
@@ -22,6 +23,13 @@ export default [
     layout("./layouts/auth/auth.layout.tsx", [
       route("login", "./routes/auth/login.tsx"),
       route("register", "./routes/auth/register.tsx"),
+    ]),
+
+    // admin routes
+    ...prefix("admin", [
+      layout("./layouts/admin/admin.layout.tsx", [
+        route("dashboard", "./routes/admin/dashboard.tsx"),
+      ]),
     ]),
   ]),
 ] satisfies RouteConfig;

@@ -1,0 +1,209 @@
+import { useState } from "react";
+import { useLocation } from "react-router";
+import { useTheme } from "next-themes";
+import {
+  Search,
+  Bell,
+  Sun,
+  Moon,
+  User,
+  LogOut,
+  Settings,
+  Menu,
+} from "lucide-react";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+
+interface AdminHeaderProps {
+  onSidebarToggle: () => void;
+  isMobile: boolean;
+  sidebarOpen: boolean;
+}
+
+const AdminHeader = ({
+  onSidebarToggle,
+  isMobile,
+  sidebarOpen,
+}: AdminHeaderProps) => {
+  const location = useLocation();
+  const { theme, setTheme } = useTheme();
+  const [notifications] = useState(3);
+
+  // 🧭 Generate breadcrumb dynamically from URL path
+  const getBreadcrumb = () => {
+    const pathSegments = location.pathname.split("/").filter(Boolean);
+    const breadcrumbs: string[] = [];
+
+    if (
+      pathSegments.length === 0 ||
+      (pathSegments.length === 1 && pathSegments[0] === "admin")
+    ) {
+      return "Dashboard";
+    }
+
+    pathSegments.forEach((segment) => {
+      if (segment === "admin") return;
+      const formatted =
+        segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ");
+      breadcrumbs.push(formatted);
+    });
+
+    return breadcrumbs.join(" / ");
+  };
+
+  const pageTitle = getBreadcrumb();
+
+  return (
+    <header className="sticky top-0 z-30 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex h-14 items-center px-4 lg:px-6">
+        {/* 🍔 Mobile Sidebar Toggle */}
+        {(!sidebarOpen || isMobile) && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSidebarToggle}
+            className="mr-2"
+          >
+            <Menu className="size-5" />
+            <span className="sr-only">Toggle sidebar</span>
+          </Button>
+        )}
+
+        {/* 🧭 Page Title / Breadcrumb */}
+        <div className="flex-1 min-w-0">
+          <h1 className="truncate text-lg font-semibold tracking-tight">
+            {pageTitle}
+          </h1>
+        </div>
+
+        {/* 🔍 Search bar (hidden on mobile) */}
+        <div className="hidden md:flex flex-1 max-w-md mx-4">
+          <div className="relative w-full">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
+            <Input placeholder="Search..." className="pl-8 w-full" />
+          </div>
+        </div>
+
+        {/* ⚙️ Right Side Controls */}
+        <div className="flex items-center gap-2">
+          {/* ☀️ Theme toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            className="h-9 w-9 relative"
+          >
+            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
+
+          {/* 🔔 Notifications */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative h-9 w-9">
+                <Bell className="size-4" />
+                {notifications > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] text-destructive-foreground">
+                    {notifications}
+                  </span>
+                )}
+                <span className="sr-only">Notifications</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <div className="max-h-80 overflow-y-auto">
+                <DropdownMenuItem className="flex flex-col items-start p-3">
+                  <div className="flex w-full justify-between">
+                    <span className="font-medium">New user registration</span>
+                    <span className="text-xs text-muted-foreground">
+                      2m ago
+                    </span>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    John Doe has registered a new account
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="flex flex-col items-start p-3">
+                  <div className="flex w-full justify-between">
+                    <span className="font-medium">Product update</span>
+                    <span className="text-xs text-muted-foreground">
+                      1h ago
+                    </span>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    Product "iPhone 15" price has been updated
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="flex flex-col items-start p-3">
+                  <div className="flex w-full justify-between">
+                    <span className="font-medium">System maintenance</span>
+                    <span className="text-xs text-muted-foreground">
+                      3h ago
+                    </span>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    Scheduled maintenance will occur tonight at 2 AM
+                  </span>
+                </DropdownMenuItem>
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-center text-sm font-medium">
+                View all notifications
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* 👤 User Profile */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+                <Avatar className="h-9 w-9">
+                  <AvatarImage src="/avatars/01.png" alt="User" />
+                  <AvatarFallback>AD</AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">Admin User</p>
+                  <p className="text-xs leading-none text-muted-foreground">
+                    admin@example.com
+                  </p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default AdminHeader;
