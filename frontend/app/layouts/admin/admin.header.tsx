@@ -170,7 +170,7 @@ const AdminHeader = ({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-9 w-9 rounded-full">
                 <Avatar className="h-9 w-9">
-                  <AvatarImage src="/avatars/01.png" alt="User" />
+                  <AvatarImage src="https://i.pravatar.cc/" alt="User" />
                   <AvatarFallback>AD</AvatarFallback>
                 </Avatar>
               </Button>

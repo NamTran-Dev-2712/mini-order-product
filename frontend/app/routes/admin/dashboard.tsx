@@ -1,5 +1,5 @@
+import DashboardContent from "~/components/feature/admin/dashboard/dashboard-content";
 import type { Route } from "./+types/dashboard";
-import DashboardContent from "~/components/admin/dashboard-content";
 
 export function meta({}: Route.MetaArgs) {
   return [

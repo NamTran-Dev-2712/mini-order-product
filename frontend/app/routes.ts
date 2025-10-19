@@ -29,6 +29,10 @@ export default [
     ...prefix("admin", [
       layout("./layouts/admin/admin.layout.tsx", [
         route("dashboard", "./routes/admin/dashboard.tsx"),
+
+        ...prefix("products", [
+          route("categories", "./routes/admin/categories.tsx"),
+        ]),
       ]),
     ]),
   ]),
