@@ -167,7 +167,7 @@ const CategoryManagement = () => {
         totalPages,
       }));
     } catch (error) {
-      console.error("Failed to load categories:", error);
+      console.error("Tải danh mục thất bại:", error);
     } finally {
       setIsLoading(false);
     }
@@ -189,17 +189,17 @@ const CategoryManagement = () => {
 
   const handleAddCategory = () => {
     // TODO: Open add category modal or navigate to add page
-    console.log("Add category clicked");
+    console.log("Đã nhấp vào thêm danh mục");
   };
 
   const handleEditCategory = (category: Category) => {
     // TODO: Open edit modal or navigate to edit page
-    console.log("Edit category:", category);
+    console.log("Chỉnh sửa danh mục:", category);
   };
 
   const handleDeleteCategory = (category: Category) => {
     // TODO: Open delete confirmation dialog
-    console.log("Delete category:", category);
+    console.log("Xóa danh mục:", category);
   };
 
   // Get parent categories for filter
@@ -209,11 +209,9 @@ const CategoryManagement = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Category Management
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight">Quản lý danh mục</h1>
         <p className="text-muted-foreground">
-          Manage your product categories and their hierarchy
+          Quản lý danh mục sản phẩm và hệ thống phân cấp của chúng
         </p>
       </div>
 
@@ -235,15 +233,15 @@ const CategoryManagement = () => {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Categories</CardTitle>
+            <CardTitle>Danh mục</CardTitle>
           </CardHeader>
           <CardContent>
             {categories.length === 0 ? (
               <EmptyList
                 icon={EmptyListIcons.category}
-                title="No categories found"
-                description="Get started by creating your first category."
-                actionLabel={"Add Category"}
+                title="Không tìm thấy danh mục nào"
+                description="Bắt đầu bằng cách tạo danh mục đầu tiên của bạn."
+                actionLabel={"Thêm danh mục"}
                 onAction={handleAddCategory}
               />
             ) : (
@@ -254,13 +252,13 @@ const CategoryManagement = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Slug</TableHead>
-                        <TableHead>Parent Category</TableHead>
-                        <TableHead>Description</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Created At</TableHead>
-                        <TableHead className="w-[70px]">Actions</TableHead>
+                        <TableHead>Tên</TableHead>
+                        <TableHead>Đường dẫn</TableHead>
+                        <TableHead>Danh mục cha</TableHead>
+                        <TableHead>Mô tả</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Ngày tạo</TableHead>
+                        <TableHead className="w-[70px]">Hành động</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

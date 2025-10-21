@@ -53,18 +53,18 @@ const CategoryFilter = ({
   const getStatusLabel = (status: CategoryFilters["status"]) => {
     switch (status) {
       case "active":
-        return "Active";
+        return "Hoạt động";
       case "inactive":
-        return "Inactive";
+        return "Không hoạt động";
       default:
-        return "All Status";
+        return "Tất cả trạng thái";
     }
   };
 
   const getParentLabel = () => {
-    if (!filters.parentId) return "All Categories";
+    if (!filters.parentId) return "Tất cả danh mục";
     const parent = parentCategories.find((cat) => cat.id === filters.parentId);
-    return parent ? parent.name : "All Categories";
+    return parent ? parent.name : "Tất cả danh mục";
   };
 
   return (
@@ -74,7 +74,7 @@ const CategoryFilter = ({
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by name or slug..."
+            placeholder="Tìm kiếm theo tên hoặc slug..."
             value={filters.search}
             onChange={handleSearchChange}
             className="pl-9"
@@ -91,16 +91,16 @@ const CategoryFilter = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
+            <DropdownMenuLabel>Lọc theo trạng thái</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => handleStatusChange("all")}>
-              All Status
+              Tất cả trạng thái
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleStatusChange("active")}>
-              Active
+              Hoạt động
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleStatusChange("inactive")}>
-              Inactive
+              Không hoạt động
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -117,10 +117,10 @@ const CategoryFilter = ({
             align="start"
             className="max-h-60 overflow-y-auto"
           >
-            <DropdownMenuLabel>Filter by Parent Category</DropdownMenuLabel>
+            <DropdownMenuLabel>Lọc theo danh mục cha</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => handleParentChange(undefined)}>
-              All Categories
+              Tất cả danh mục
             </DropdownMenuItem>
             {parentCategories.map((category) => (
               <DropdownMenuItem
@@ -141,7 +141,7 @@ const CategoryFilter = ({
         className="sm:ml-auto"
       >
         <Plus className="mr-2 h-4 w-4" />
-        Add Category
+        Thêm danh mục
       </Button>
     </div>
   );

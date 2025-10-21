@@ -49,7 +49,7 @@ const AdminHeader = ({
       pathSegments.length === 0 ||
       (pathSegments.length === 1 && pathSegments[0] === "admin")
     ) {
-      return "Dashboard";
+      return "Bảng điều khiển";
     }
 
     pathSegments.forEach((segment) => {
@@ -76,7 +76,7 @@ const AdminHeader = ({
             className="mr-2"
           >
             <Menu className="size-5" />
-            <span className="sr-only">Toggle sidebar</span>
+            <span className="sr-only">Chuyển đổi thanh bên</span>
           </Button>
         )}
 
@@ -91,7 +91,7 @@ const AdminHeader = ({
         <div className="hidden md:flex flex-1 max-w-md mx-4">
           <div className="relative w-full">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
-            <Input placeholder="Search..." className="pl-8 w-full" />
+            <Input placeholder="Tìm kiếm..." className="pl-8 w-full" />
           </div>
         </div>
 
@@ -106,7 +106,7 @@ const AdminHeader = ({
           >
             <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">Chuyển đổi chủ đề</span>
           </Button>
 
           {/* 🔔 Notifications */}
@@ -119,50 +119,50 @@ const AdminHeader = ({
                     {notifications}
                   </span>
                 )}
-                <span className="sr-only">Notifications</span>
+                <span className="sr-only">Thông báo</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
-              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+              <DropdownMenuLabel>Thông báo</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="max-h-80 overflow-y-auto">
                 <DropdownMenuItem className="flex flex-col items-start p-3">
                   <div className="flex w-full justify-between">
-                    <span className="font-medium">New user registration</span>
+                    <span className="font-medium">Đăng ký người dùng mới</span>
                     <span className="text-xs text-muted-foreground">
-                      2m ago
+                      2 phút trước
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    John Doe has registered a new account
+                    John Doe đã đăng ký một tài khoản mới
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="flex flex-col items-start p-3">
                   <div className="flex w-full justify-between">
-                    <span className="font-medium">Product update</span>
+                    <span className="font-medium">Cập nhật sản phẩm</span>
                     <span className="text-xs text-muted-foreground">
-                      1h ago
+                      1 giờ trước
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    Product "iPhone 15" price has been updated
+                    Giá sản phẩm "iPhone 15" đã được cập nhật
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="flex flex-col items-start p-3">
                   <div className="flex w-full justify-between">
-                    <span className="font-medium">System maintenance</span>
+                    <span className="font-medium">Bảo trì hệ thống</span>
                     <span className="text-xs text-muted-foreground">
-                      3h ago
+                      3 giờ trước
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    Scheduled maintenance will occur tonight at 2 AM
+                    Bảo trì theo lịch trình sẽ diễn ra tối nay lúc 2 giờ sáng
                   </span>
                 </DropdownMenuItem>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-center text-sm font-medium">
-                View all notifications
+                Xem tất cả các thông báo
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -172,7 +172,7 @@ const AdminHeader = ({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-9 w-9 rounded-full">
                 <Avatar className="h-9 w-9">
-                  <AvatarImage src="https://i.pravatar.cc/" alt="User" />
+                  <AvatarImage src="https://i.pravatar.cc/" alt="Người dùng" />
                   <AvatarFallback>AD</AvatarFallback>
                 </Avatar>
               </Button>
@@ -191,16 +191,16 @@ const AdminHeader = ({
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <User className="mr-2 h-4 w-4" />
-                <span>Profile</span>
+                <span>Hồ sơ</span>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />
-                <span>Settings</span>
+                <span>Cài đặt</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+                <span>Đăng xuất</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

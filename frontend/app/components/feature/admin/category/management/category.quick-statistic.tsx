@@ -27,23 +27,23 @@ const CategoryQuickStatistic = ({
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <StatisticCard
-        title="Total Categories"
+        title="Tổng số danh mục"
         value={stats.total}
-        description="All categories in the system"
+        description="Tất cả danh mục trong hệ thống"
         icon={<BadgeDollarSign />}
       />
 
       <StatisticCard
-        title="Active Categories"
+        title="Danh mục hoạt động"
         value={stats.active}
-        description="Active categories in the system"
+        description="Danh mục hoạt động trong hệ thống"
         active={true}
       />
 
       <StatisticCard
-        title="Inactive Categories"
+        title="Danh mục không hoạt động"
         value={stats.inactive}
-        description="Inactive categories in the system"
+        description="Danh mục không hoạt động trong hệ thống"
         inactive={true}
       />
     </div>

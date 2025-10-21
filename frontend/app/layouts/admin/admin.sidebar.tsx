@@ -24,33 +24,33 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "Dashboard",
+    title: "Bảng điều khiển",
     href: "/admin/dashboard",
     icon: LayoutDashboard,
   },
   {
-    title: "Users",
+    title: "Người dùng",
     href: "/admin/users",
     icon: Users,
   },
   {
-    title: "Products",
+    title: "Sản phẩm",
     icon: Package,
     children: [
       {
-        title: "List",
+        title: "Danh sách",
         href: "/admin/products",
         icon: List,
       },
       {
-        title: "Categories",
+        title: "Danh mục",
         href: "/admin/products/categories",
         icon: Tag,
       },
     ],
   },
   {
-    title: "Settings",
+    title: "Cài đặt",
     href: "/admin/settings",
     icon: Settings,
   },
@@ -223,7 +223,7 @@ const AdminSidebar = ({
           <div className="flex h-full flex-col">
             {/* Mobile header */}
             <div className="flex items-center justify-between p-4 border-b">
-              <h2 className="text-lg font-semibold">Admin Panel</h2>
+              <h2 className="text-lg font-semibold">Bảng quản trị</h2>
               <Button variant="ghost" size="icon" onClick={onToggle}>
                 <X className="size-4" />
               </Button>
@@ -249,7 +249,7 @@ const AdminSidebar = ({
     >
       {/* Desktop/Tablet header */}
       <div className="flex items-center justify-between p-4 border-b">
-        {!isTablet && <h2 className="text-lg font-semibold">Admin Panel</h2>}
+        {!isTablet && <h2 className="text-lg font-semibold">Bảng quản trị</h2>}
         <Button variant="ghost" size="icon" onClick={onToggle}>
           {isTablet ? <Menu className="size-4" /> : <X className="size-4" />}
         </Button>
