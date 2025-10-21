@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import useAuth from "~/store/auth/auth.hook";
 
 interface AdminHeaderProps {
   onSidebarToggle: () => void;
@@ -37,6 +38,7 @@ const AdminHeader = ({
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const [notifications] = useState(3);
+  const { isLogin, user } = useAuth();
 
   // 🧭 Generate breadcrumb dynamically from URL path
   const getBreadcrumb = () => {
@@ -178,9 +180,11 @@ const AdminHeader = ({
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">Admin User</p>
+                  <p className="text-sm font-medium leading-none">
+                    {user?.fullName}
+                  </p>
                   <p className="text-xs leading-none text-muted-foreground">
-                    admin@example.com
+                    {user?.email}
                   </p>
                 </div>
               </DropdownMenuLabel>

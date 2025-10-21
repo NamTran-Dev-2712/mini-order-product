@@ -49,4 +49,37 @@ export const authSerivce = {
       };
     }
   },
+
+  getProfile: async (): Promise<ApiResponse<LoginResponse | null>> => {
+    try {
+      const res =
+        await api.get<ApiResponse<LoginResponse | null>>("/auth/profile");
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
+  logout: async (): Promise<ApiResponse<number | null>> => {
+    try {
+      const res = await api.post<ApiResponse<number | null>>("/auth/logout");
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
 };

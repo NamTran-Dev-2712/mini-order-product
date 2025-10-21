@@ -10,13 +10,15 @@ export default [
   // main layout
   layout("./layouts/main.layout.tsx", [
     // client routes
-    layout("./layouts/client/client.layout.tsx", [
-      // public routes
-      index("./routes/public/home.tsx"),
-      route("about", "./routes/public/about.tsx"),
-      route("contact", "./routes/public/contact.tsx"),
-      route("blog", "./routes/public/blog/blog.tsx"),
-      route("blog/:id", "./routes/public/blog/blog.$id.tsx"),
+    layout("./components/provider/client.provider.tsx", [
+      layout("./layouts/client/client.layout.tsx", [
+        // public routes
+        index("./routes/public/home.tsx"),
+        route("about", "./routes/public/about.tsx"),
+        route("contact", "./routes/public/contact.tsx"),
+        route("blog", "./routes/public/blog/blog.tsx"),
+        route("blog/:id", "./routes/public/blog/blog.$id.tsx"),
+      ]),
     ]),
 
     // auth routes
@@ -27,11 +29,13 @@ export default [
 
     // admin routes
     ...prefix("admin", [
-      layout("./layouts/admin/admin.layout.tsx", [
-        route("dashboard", "./routes/admin/dashboard.tsx"),
+      layout("./components/provider/role.provider.tsx", [
+        layout("./layouts/admin/admin.layout.tsx", [
+          route("dashboard", "./routes/admin/dashboard.tsx"),
 
-        ...prefix("products", [
-          route("categories", "./routes/admin/categories.tsx"),
+          ...prefix("products", [
+            route("categories", "./routes/admin/categories.tsx"),
+          ]),
         ]),
       ]),
     ]),

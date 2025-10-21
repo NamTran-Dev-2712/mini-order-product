@@ -15,6 +15,7 @@ import useAuth from "~/store/auth/auth.hook";
 import { useAppDispatch } from "~/hooks/redux";
 import { logout } from "~/store/auth/auth.slice";
 import { useEffect } from "react";
+import { authSerivce } from "~/services/auth/auth.service";
 
 const navItems = [
   { label: "Trang chủ", href: "/" },
@@ -29,14 +30,11 @@ const Header = () => {
   const { isLogin, user } = useAuth();
   const dispatch = useAppDispatch();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     dispatch(logout());
+    await authSerivce.logout();
     navigate("/login");
   };
-
-  useEffect(() => {
-    console.log(user);
-  }, [user, isLogin]);
 
   return (
     <header className="border-b bg-background sticky top-0 z-50">

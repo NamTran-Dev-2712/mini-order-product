@@ -1,18 +1,47 @@
-import { Outlet } from "react-router";
+import {
+  Outlet,
+  redirect,
+  useLoaderData,
+  type LoaderFunctionArgs,
+} from "react-router";
 import { Toaster } from "~/components/ui/sonner";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { store } from "~/store/store";
 import { persistor } from "~/store/store";
+import type { LoginResponse } from "~/services/auth/dto/login.response";
+import { authServiceFromServer } from "~/services/auth/auth.server";
+import UserProvider from "~/components/provider/user.provider";
+import { Role } from "~/types/entities/user.types";
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  try {
+    const res = await authServiceFromServer.getProfile(request);
+
+    if (res.success && res.data) {
+      const user = res.data;
+
+      return user;
+    } else {
+    }
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+};
 
 const MainLayout = () => {
+  const user = useLoaderData<LoginResponse | null>();
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <div className="flex flex-col min-h-screen">
-          <Outlet />
-          <Toaster />
-        </div>
+        <UserProvider user={user}>
+          <div className="flex flex-col min-h-screen">
+            <Outlet />
+            <Toaster />
+          </div>
+        </UserProvider>
       </PersistGate>
     </Provider>
   );

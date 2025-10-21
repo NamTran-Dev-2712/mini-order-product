@@ -7,6 +7,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { ThemeProvider } from "next-themes";
+import { useEffect, useState } from "react";
 
 import type { Route } from "./+types/root";
 import "@fontsource/poppins/400.css";
@@ -26,7 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -36,6 +37,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) {
+    return <Outlet />;
+  }
+
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <Outlet />
