@@ -6,12 +6,11 @@ import {
   TableBody,
   TableRow,
   TableHead,
-  TableCell,
 } from "~/components/ui/table";
-import { Skeleton } from "~/components/ui/skeleton";
 import CategoryQuickStatistic from "./category.quick-statistic";
 import CategoryFilter from "./category.filter";
 import CategoryListItem from "./category.list-item";
+import CategoryModal from "./category.modal";
 import CategoryCardMobile from "~/components/common/card/admin/category.card-mobile";
 import CategoryLoading from "~/components/common/loading/admin/category.loading";
 import Pagination from "~/components/common/shared/pagination";
@@ -28,6 +27,10 @@ import type {
 const CategoryManagement = () => {
   // State management
   const [categories, setCategories] = useState<Category[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null,
+  );
   const [stats, setStats] = useState<CategoryStats>({
     total: 0,
     active: 0,
@@ -188,18 +191,24 @@ const CategoryManagement = () => {
   };
 
   const handleAddCategory = () => {
-    // TODO: Open add category modal or navigate to add page
-    console.log("Đã nhấp vào thêm danh mục");
+    setSelectedCategory(null);
+    setIsModalOpen(true);
   };
 
   const handleEditCategory = (category: Category) => {
-    // TODO: Open edit modal or navigate to edit page
-    console.log("Chỉnh sửa danh mục:", category);
+    setSelectedCategory(category);
+    setIsModalOpen(true);
   };
 
   const handleDeleteCategory = (category: Category) => {
     // TODO: Open delete confirmation dialog
     console.log("Xóa danh mục:", category);
+  };
+
+  const handleModalSubmit = (category: Partial<Category>) => {
+    console.log("Submitting category:", category);
+    // TODO: Add logic to create or update the category
+    setIsModalOpen(false);
   };
 
   // Get parent categories for filter
@@ -302,6 +311,15 @@ const CategoryManagement = () => {
           isLoading={isSubmitting}
         />
       )}
+
+      {/* Modal */}
+      <CategoryModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleModalSubmit}
+        category={selectedCategory}
+        parentCategories={parentCategories}
+      />
     </div>
   );
 };
