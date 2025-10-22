@@ -30,6 +30,7 @@ const CategoryModal = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [parentId, setParentId] = useState<number | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (category) {
@@ -44,12 +45,14 @@ const CategoryModal = ({
   }, [category]);
 
   const handleSubmit = () => {
+    setIsLoading(true);
     onSubmit({
       id: category?.id,
       name,
       description,
       parentId,
     });
+    setIsLoading(false);
   };
 
   const modalTitle = category ? "Chỉnh sửa danh mục" : "Tạo danh mục mới";
@@ -66,6 +69,7 @@ const CategoryModal = ({
       description={modalDescription}
       buttonTitle={buttonTitle}
       buttonAction={handleSubmit}
+      isLoading={isLoading}
     >
       <div className="space-y-4">
         <div className="space-y-2">

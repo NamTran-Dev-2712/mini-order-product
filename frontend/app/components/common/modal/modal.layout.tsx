@@ -17,6 +17,7 @@ interface ModalLayoutProps {
   buttonTitle: string;
   buttonAction: () => void;
   children: React.ReactNode;
+  isLoading?: boolean;
 }
 
 const ModalLayout: React.FC<ModalLayoutProps> = ({
@@ -27,9 +28,10 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   buttonTitle,
   buttonAction,
   children,
+  isLoading = false,
 }) => {
   const handleOpenChange = (open: boolean) => {
-    if (!open) {
+    if (!open && !isLoading) {
       onClose();
     }
   };
@@ -46,11 +48,11 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" disabled={isLoading}>
               Hủy
             </Button>
           </DialogClose>
-          <Button type="button" onClick={buttonAction}>
+          <Button type="button" onClick={buttonAction} disabled={isLoading}>
             {buttonTitle}
           </Button>
         </DialogFooter>

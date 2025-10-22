@@ -23,6 +23,9 @@ import type {
   CategoryStats,
   PaginationInfo,
 } from "~/types/entities/category.types";
+import type { CreateCategoryRequest } from "~/services/category/dto/create-category.request";
+import { categoryService } from "~/services/category/category.service";
+import { toast } from "sonner";
 
 const CategoryManagement = () => {
   // State management
@@ -205,10 +208,21 @@ const CategoryManagement = () => {
     console.log("Xóa danh mục:", category);
   };
 
-  const handleModalSubmit = (category: Partial<Category>) => {
-    console.log("Submitting category:", category);
-    // TODO: Add logic to create or update the category
-    setIsModalOpen(false);
+  const handleModalSubmit = async (category: Partial<Category>) => {
+    const req: CreateCategoryRequest = {
+      name: category.name || "",
+      description: category.description,
+      parentId: category.parentId,
+    };
+
+    const res = await categoryService.createCategory(req);
+
+    if (res.success && res.data) {
+      toast.success("Tạo danh mục thành công");
+      setIsModalOpen(false);
+    } else {
+      toast.error("Tạo danh mục thất bại");
+    }
   };
 
   // Get parent categories for filter
