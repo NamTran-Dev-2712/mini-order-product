@@ -21,7 +21,7 @@ import { useState } from "react";
 import { cn } from "~/lib/utils";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { authSerivce } from "~/services/auth/auth.service";
-import { getFirstErrorMessage } from "~/helpers/get-err-mess.api";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 import type { ApiResponseError } from "~/types/global/api.response";
 import { toast } from "sonner";
 

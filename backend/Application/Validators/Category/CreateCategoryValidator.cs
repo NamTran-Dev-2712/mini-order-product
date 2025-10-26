@@ -12,7 +12,7 @@ public class CreateCategoryValidator : AbstractValidator<CreateCategoryRequest>
             .NotEmpty().WithMessage("Name is required")
             .MustAsync(async (name, cancellation) =>
             {
-                var category = await _uow.Categories.GetByNameAsync(name);
+                var category = await _uow.Categories.GetByNameAsync(name.Trim());
                 return category == null;
             }).WithMessage("Category already exists");
 

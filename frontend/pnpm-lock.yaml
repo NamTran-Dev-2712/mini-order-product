@@ -58,6 +58,9 @@ importers:
       isbot:
         specifier: ^5.1.31
         version: 5.1.31
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
       lucide-react:
         specifier: ^0.544.0
         version: 0.544.0(react@19.2.0)
@@ -98,6 +101,9 @@ importers:
       "@tailwindcss/vite":
         specifier: ^4.1.13
         version: 4.1.16(vite@7.1.12(@types/node@22.18.12)(jiti@2.6.1)(lightningcss@1.30.2))
+      "@types/lodash":
+        specifier: ^4.17.20
+        version: 4.17.20
       "@types/node":
         specifier: ^22
         version: 22.18.12
@@ -1586,6 +1592,12 @@ packages:
     resolution:
       {
         integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==,
+      }
+
+  "@types/lodash@4.17.20":
+    resolution:
+      {
+        integrity: sha512-H3MHACvFUEiujabxhaI/ImO6gUrd8oOurg7LQtS7mbwIXA/cUqWrvBsaeJ23aZEPk1TAYkurjfMbSELfoCXlGA==,
       }
 
   "@types/node@22.18.12":
@@ -4377,6 +4389,8 @@ snapshots:
       react-dom: 19.2.0(react@19.2.0)
 
   "@types/estree@1.0.8": {}
+
+  "@types/lodash@4.17.20": {}
 
   "@types/node@22.18.12":
     dependencies:

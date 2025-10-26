@@ -29,10 +29,23 @@ public class CategoryService : ICategoryService
     {
         var query = _uow.Categories.GetQueryable();
 
-        // get categories with parent = true
-        if (request.isParent != null && request.isParent.Value)
+        // get categories with parent
+        if (request.parentId != null)
         {
-            query = query.Where(x => x.ParentId == null);
+            query = query.Where(x => x.ParentId == request.parentId);
+        }
+        else
+        {
+            if (request.isParent != null && request.isParent.Value)
+            {
+                query = query.Where(x => x.ParentId == null);
+            }
+        }
+
+        // filter by isActive
+        if (request.isActive != null)
+        {
+            query = query.Where(x => x.IsActive == request.isActive.Value);
         }
 
         // search
@@ -58,6 +71,7 @@ public class CategoryService : ICategoryService
             Slug = x.Slug,
             ParentId = x.ParentId,
             IsActive = x.IsActive,
+            CreatedAt = x.CreateAt,
             // Parent = x.ParentCategory != null ? new CategoryResponse
             // {
             //     Id = x.ParentCategory.Id,
@@ -77,5 +91,27 @@ public class CategoryService : ICategoryService
         };
 
         return formatResponse;
+    }
+
+    public async Task<GetCategoryResponse> GetParentCategoriesAsync()
+    {
+        var query = _uow.Categories.GetQueryable().Where(x => x.ParentId == null);
+        var total = await query.CountAsync();
+        var response = await query.Select(x => new CategoryResponse
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Description = x.Description,
+            Slug = x.Slug,
+            ParentId = x.ParentId,
+            IsActive = x.IsActive,
+            CreatedAt = x.CreateAt,
+        }).ToArrayAsync();
+
+        return new GetCategoryResponse
+        {
+            Total = total,
+            Categories = response
+        };
     }
 }

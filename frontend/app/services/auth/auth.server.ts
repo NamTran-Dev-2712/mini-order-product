@@ -1,4 +1,4 @@
-import api from "~/configs/axios.server";
+import api from "~/common/configs/axios.server";
 import type {
   ApiResponse,
   ApiResponseError,

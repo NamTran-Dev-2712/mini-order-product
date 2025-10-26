@@ -89,7 +89,7 @@ const Pagination: React.FC<PaginationProps> = ({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       {/* Items info */}
       <div className="text-sm text-muted-foreground">
-        Showing {startItem} to {endItem} of {totalItems} items
+        Hiển thị {startItem} đến {endItem}
       </div>
 
       {/* Pagination controls */}

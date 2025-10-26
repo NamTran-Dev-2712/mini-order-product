@@ -6,12 +6,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import type { Category } from "~/types/entities/category.types";
+import type { CategoryResponse } from "~/services/category/dto/get-category.response";
 
 interface CategoryListItemProps {
-  category: Category;
-  onEdit: (category: Category) => void;
-  onDelete: (category: Category) => void;
+  category: CategoryResponse;
+  onEdit: (category: CategoryResponse) => void;
+  onDelete: (category: CategoryResponse) => void;
   isLoading?: boolean;
 }
 
@@ -56,7 +56,7 @@ const CategoryListItem = ({
       {/* Parent Category */}
       <td className="p-2 align-middle">
         <span className="text-muted-foreground">
-          {category.parentCategory?.name || (
+          {category.parent?.name || (
             <span className="text-muted-foreground/50">—</span>
           )}
         </span>
@@ -88,7 +88,7 @@ const CategoryListItem = ({
       {/* Created At */}
       <td className="p-2 align-middle">
         <div className="text-sm text-muted-foreground">
-          {formatDate(category.createAt)}
+          {formatDate(category.createdAt)}
         </div>
       </td>
 

@@ -1,4 +1,4 @@
-import api from "~/configs/axios.config";
+import api from "~/common/configs/axios.config";
 import type { RegisterRequest } from "./dto/register.request";
 import type {
   ApiResponse,

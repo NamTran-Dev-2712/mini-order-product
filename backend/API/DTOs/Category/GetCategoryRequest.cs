@@ -22,4 +22,7 @@ public class GetCategoryRequest
         get => _isParent ?? false;
         set => _isParent = value;
     }
+
+    public bool? isActive { get; set; }
+    public int? parentId { get; set; }
 }

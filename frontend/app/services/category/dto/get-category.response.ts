@@ -9,6 +9,7 @@ export interface CategoryResponse {
   parent?: CategoryResponse;
   isActive: boolean;
   children?: CategoryResponse[];
+  createdAt: Date;
 }
 
 export interface GetCategoryResponse extends BaseResponse {

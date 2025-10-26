@@ -6,6 +6,7 @@ public class CategoryResponse
     public string? Slug { get; set; }
     public int? ParentId { get; set; }
     public bool IsActive { get; set; }
+    public DateTime CreatedAt { get; set; }
     public CategoryResponse? Parent { get; set; }
     public CategoryResponse[] Children { get; set; } = Array.Empty<CategoryResponse>();
 }

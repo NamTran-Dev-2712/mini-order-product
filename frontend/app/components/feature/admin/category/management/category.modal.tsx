@@ -10,14 +10,15 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import ModalLayout from "~/components/common/modal/modal.layout";
-import type { Category } from "~/types/entities/category.types";
+import type { CategoryResponse } from "~/services/category/dto/get-category.response";
+import { categoryService } from "~/services/category/category.service";
+import { Loader } from "lucide-react";
 
 interface CategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (category: Partial<Category>) => void;
-  category?: Category | null;
-  parentCategories: Category[];
+  onSubmit: (category: Partial<CategoryResponse>) => Promise<boolean>;
+  category?: CategoryResponse | null;
 }
 
 const CategoryModal = ({
@@ -25,12 +26,30 @@ const CategoryModal = ({
   onClose,
   onSubmit,
   category,
-  parentCategories,
 }: CategoryModalProps) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [parentId, setParentId] = useState<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
+  const [isParentLoading, setIsParentLoading] = useState(false);
+  const [parentCategories, setParentCategories] = useState<CategoryResponse[]>(
+    [],
+  );
+
+  // fetch parent categories
+  const fetchParentCategories = async () => {
+    setIsParentLoading(true);
+    const res = await categoryService.getParentCategory();
+    if (res.success) {
+      setParentCategories(res.data?.categories || []);
+    }
+    console.log("fetch success");
+    setIsParentLoading(false);
+  };
+
+  useEffect(() => {
+    fetchParentCategories();
+  }, []);
 
   useEffect(() => {
     if (category) {
@@ -44,14 +63,17 @@ const CategoryModal = ({
     }
   }, [category]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setIsLoading(true);
-    onSubmit({
+    const result = await onSubmit({
       id: category?.id,
       name,
       description,
       parentId,
     });
+    if (result && !parentId) {
+      fetchParentCategories();
+    }
     setIsLoading(false);
   };
 
@@ -71,45 +93,49 @@ const CategoryModal = ({
       buttonAction={handleSubmit}
       isLoading={isLoading}
     >
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">Tên danh mục</Label>
-          <Input
-            id="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Ví dụ: Đồ điện tử"
-          />
+      {isParentLoading ? (
+        <Loader className="w-4 h-4" />
+      ) : (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Tên danh mục</Label>
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ví dụ: Đồ điện tử"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description">Mô tả</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Mô tả ngắn về danh mục..."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="parent">Danh mục cha</Label>
+            <Select
+              value={parentId?.toString()}
+              onValueChange={(value: string) => setParentId(Number(value))}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Chọn danh mục cha (tùy chọn)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="null">Không có</SelectItem>
+                {parentCategories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id.toString()}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="description">Mô tả</Label>
-          <Textarea
-            id="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Mô tả ngắn về danh mục..."
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="parent">Danh mục cha</Label>
-          <Select
-            value={parentId?.toString()}
-            onValueChange={(value: string) => setParentId(Number(value))}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Chọn danh mục cha (tùy chọn)" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="null">Không có</SelectItem>
-              {parentCategories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.id.toString()}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      )}
     </ModalLayout>
   );
 };

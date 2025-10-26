@@ -18,7 +18,6 @@ import EmptyList, {
   EmptyListIcons,
 } from "~/components/common/shared/empty-list";
 import type {
-  Category,
   CategoryFilters,
   CategoryStats,
   PaginationInfo,
@@ -26,15 +25,21 @@ import type {
 import type { CreateCategoryRequest } from "~/services/category/dto/create-category.request";
 import { categoryService } from "~/services/category/category.service";
 import { toast } from "sonner";
-import { useCategories } from "~/hooks/react-query/use-category-query";
+import {
+  CATEGORY_QUERY_KEY,
+  useCategories,
+} from "~/hooks/react-query/use-category-query";
+import type { CategoryResponse } from "~/services/category/dto/get-category.response";
+import { REQUEST_LIMIT_PER_PAGE } from "~/common/constants/request.constant";
+import { useQueryClient } from "@tanstack/react-query";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import type { ApiResponseError } from "~/types/global/api.response";
 
 const CategoryManagement = () => {
   // State management
-  const [categories, setCategories] = useState<Category[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null,
-  );
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategoryResponse | null>(null);
   const [stats, setStats] = useState<CategoryStats>({
     total: 0,
     active: 0,
@@ -44,147 +49,37 @@ const CategoryManagement = () => {
     currentPage: 1,
     totalPages: 1,
     totalItems: 0,
-    itemsPerPage: 10,
+    itemsPerPage: REQUEST_LIMIT_PER_PAGE,
   });
   const [filters, setFilters] = useState<CategoryFilters>({
     search: "",
-    status: "all",
+    isActive: undefined,
     parentId: undefined,
   });
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
 
-  // Mock data for demonstration
-  const mockCategories: Category[] = [
-    // {
-    //   id: 1,
-    //   name: "Electronics",
-    //   slug: "electronics",
-    //   description: "All electronic devices and gadgets",
-    //   isActive: true,
-    //   createAt: new Date("2024-01-15T10:30:00"),
-    //   updateAt: new Date("2024-01-20T14:45:00"),
-    //   childCategories: [
-    //     {
-    //       id: 2,
-    //       name: "Smartphones",
-    //       slug: "smartphones",
-    //       description: "Mobile phones and accessories",
-    //       isActive: true,
-    //       createAt: new Date("2024-01-16T09:15:00"),
-    //       parentId: 1,
-    //     },
-    //     {
-    //       id: 3,
-    //       name: "Laptops",
-    //       slug: "laptops",
-    //       description: "Portable computers and accessories",
-    //       isActive: true,
-    //       createAt: new Date("2024-01-17T11:20:00"),
-    //       parentId: 1,
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: 4,
-    //   name: "Clothing",
-    //   slug: "clothing",
-    //   description: "Fashion and apparel",
-    //   isActive: true,
-    //   createAt: new Date("2024-01-18T13:45:00"),
-    // },
-    // {
-    //   id: 5,
-    //   name: "Books",
-    //   slug: "books",
-    //   description: "Physical and digital books",
-    //   isActive: false,
-    //   createAt: new Date("2024-01-19T16:30:00"),
-    // },
-    // {
-    //   id: 6,
-    //   name: "Home & Garden",
-    //   slug: "home-garden",
-    //   description: "Home improvement and garden supplies",
-    //   isActive: true,
-    //   createAt: new Date("2024-01-20T10:15:00"),
-    // },
-  ];
-
-  const { data: check, isLoading: isCategoriesLoading } = useCategories({
+  // fetch categories
+  const { data: categories, isLoading: isCategoriesLoading } = useCategories({
     isParent: false,
+    page: pagination.currentPage,
+    limit: pagination.itemsPerPage,
+    search: filters.search,
+    isActive: filters.isActive,
+    parentId: filters.parentId,
   });
 
-  console.log(check);
-
-  // Load data
   useEffect(() => {
-    loadCategories();
-  }, [filters, pagination.currentPage, pagination.itemsPerPage]);
-
-  const loadCategories = async () => {
-    setIsLoading(true);
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Filter mock data based on filters
-      let filteredCategories = [...mockCategories];
-
-      if (filters.search) {
-        const searchLower = filters.search.toLowerCase();
-        filteredCategories = filteredCategories.filter(
-          (cat) =>
-            cat.name.toLowerCase().includes(searchLower) ||
-            cat.slug.toLowerCase().includes(searchLower),
-        );
-      }
-
-      if (filters.status !== "all") {
-        filteredCategories = filteredCategories.filter((cat) =>
-          filters.status === "active" ? cat.isActive : !cat.isActive,
-        );
-      }
-
-      if (filters.parentId) {
-        filteredCategories = filteredCategories.filter(
-          (cat) => cat.parentId === filters.parentId,
-        );
-      }
-
-      // Calculate pagination
-      const totalItems = filteredCategories.length;
-      const totalPages = Math.ceil(totalItems / pagination.itemsPerPage);
-      const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
-      const endIndex = startIndex + pagination.itemsPerPage;
-      const paginatedCategories = filteredCategories.slice(
-        startIndex,
-        endIndex,
-      );
-
-      // Calculate stats
-      const activeCount = mockCategories.filter((cat) => cat.isActive).length;
-      const inactiveCount = mockCategories.filter(
-        (cat) => !cat.isActive,
-      ).length;
-
-      setCategories(paginatedCategories);
-      setStats({
-        total: mockCategories.length,
-        active: activeCount,
-        inactive: inactiveCount,
-      });
+    if (!isCategoriesLoading) {
       setPagination((prev) => ({
         ...prev,
-        totalItems,
-        totalPages,
+        totalItems: categories?.total || 0,
+        totalPages: Math.ceil(
+          (categories?.total || 0) / REQUEST_LIMIT_PER_PAGE,
+        ),
       }));
-    } catch (error) {
-      console.error("Tải danh mục thất bại:", error);
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [isCategoriesLoading, categories]);
 
   // Event handlers
   const handleFiltersChange = (newFilters: CategoryFilters) => {
@@ -205,21 +100,23 @@ const CategoryManagement = () => {
     setIsModalOpen(true);
   };
 
-  const handleEditCategory = (category: Category) => {
+  const handleEditCategory = (category: CategoryResponse) => {
     setSelectedCategory(category);
     setIsModalOpen(true);
   };
 
-  const handleDeleteCategory = (category: Category) => {
+  const handleDeleteCategory = (category: CategoryResponse) => {
     // TODO: Open delete confirmation dialog
     console.log("Xóa danh mục:", category);
   };
 
-  const handleModalSubmit = async (category: Partial<Category>) => {
+  const handleModalSubmit = async (
+    category: Partial<CategoryResponse>,
+  ): Promise<boolean> => {
     const req: CreateCategoryRequest = {
       name: category.name || "",
-      description: category.description,
-      parentId: category.parentId,
+      description: category.description || "",
+      parentId: category.parentId || undefined,
     };
 
     const res = await categoryService.createCategory(req);
@@ -227,13 +124,19 @@ const CategoryManagement = () => {
     if (res.success && res.data) {
       toast.success("Tạo danh mục thành công");
       setIsModalOpen(false);
+
+      queryClient.invalidateQueries({
+        queryKey: [CATEGORY_QUERY_KEY],
+        exact: false,
+      });
+
+      return true;
     } else {
-      toast.error("Tạo danh mục thất bại");
+      const errMess = getFirstErrorMessage(res as ApiResponseError);
+      toast.error(errMess || "Tạo danh mục thất bại");
+      return false;
     }
   };
-
-  // Get parent categories for filter
-  const parentCategories = mockCategories.filter((cat) => !cat.parentId);
 
   return (
     <div className="space-y-6">
@@ -246,19 +149,18 @@ const CategoryManagement = () => {
       </div>
 
       {/* Quick Stats */}
-      <CategoryQuickStatistic stats={stats} isLoading={isLoading} />
+      <CategoryQuickStatistic stats={stats} isLoading={isCategoriesLoading} />
 
       {/* Filters */}
       <CategoryFilter
         filters={filters}
         onFiltersChange={handleFiltersChange}
         onAddCategory={handleAddCategory}
-        parentCategories={parentCategories}
-        isLoading={isLoading}
+        isLoading={isCategoriesLoading}
       />
 
       {/* Category List */}
-      {isLoading ? (
+      {isCategoriesLoading ? (
         <CategoryLoading />
       ) : (
         <Card>
@@ -266,7 +168,7 @@ const CategoryManagement = () => {
             <CardTitle>Danh mục</CardTitle>
           </CardHeader>
           <CardContent>
-            {categories.length === 0 ? (
+            {categories?.categories.length === 0 ? (
               <EmptyList
                 icon={EmptyListIcons.category}
                 title="Không tìm thấy danh mục nào"
@@ -292,7 +194,7 @@ const CategoryManagement = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {categories.map((category) => (
+                      {categories?.categories.map((category) => (
                         <CategoryListItem
                           key={category.id}
                           category={category}
@@ -307,7 +209,7 @@ const CategoryManagement = () => {
 
                 {/* Mobile Card View */}
                 <div className="lg:hidden space-y-4">
-                  {categories.map((category) => (
+                  {categories?.categories.map((category) => (
                     <CategoryCardMobile
                       key={category.id}
                       category={category}
@@ -324,14 +226,16 @@ const CategoryManagement = () => {
       )}
 
       {/* Pagination */}
-      {!isLoading && categories.length > 0 && (
-        <Pagination
-          pagination={pagination}
-          onPageChange={handlePageChange}
-          onItemsPerPageChange={handleItemsPerPageChange}
-          isLoading={isSubmitting}
-        />
-      )}
+      {!isCategoriesLoading &&
+        categories?.categories &&
+        categories?.categories.length > 0 && (
+          <Pagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+            isLoading={isSubmitting}
+          />
+        )}
 
       {/* Modal */}
       <CategoryModal
@@ -339,7 +243,6 @@ const CategoryManagement = () => {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleModalSubmit}
         category={selectedCategory}
-        parentCategories={parentCategories}
       />
     </div>
   );

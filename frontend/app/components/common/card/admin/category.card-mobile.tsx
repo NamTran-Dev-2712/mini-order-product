@@ -7,12 +7,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import type { Category } from "~/types/entities/category.types";
+import type { CategoryResponse } from "~/services/category/dto/get-category.response";
 
 interface CategoryCardMobileProps {
-  category: Category;
-  onEdit: (category: Category) => void;
-  onDelete: (category: Category) => void;
+  category: CategoryResponse;
+  onEdit: (category: CategoryResponse) => void;
+  onDelete: (category: CategoryResponse) => void;
   isLoading?: boolean;
 }
 
@@ -127,10 +127,10 @@ const CategoryCardMobile = ({
       </CardHeader>
       <CardContent className="space-y-3">
         {/* Parent Category */}
-        {category.parentCategory && (
+        {category.parent && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Parent:</span>
-            <span className="font-medium">{category.parentCategory.name}</span>
+            <span className="font-medium">{category.parent.name}</span>
           </div>
         )}
 
@@ -158,11 +158,11 @@ const CategoryCardMobile = ({
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
-          Created {formatDate(category.createAt)}
+          Created {formatDate(category.createdAt)}
         </div>
 
         {/* Child Categories Count */}
-        {category.childCategories && category.childCategories.length > 0 && (
+        {category.children && category.children.length > 0 && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -177,8 +177,8 @@ const CategoryCardMobile = ({
               <path d="M3 3v18h18" />
               <path d="m19 9-5 5-4-4-3 3" />
             </svg>
-            {category.childCategories.length} child categor
-            {category.childCategories.length === 1 ? "y" : "ies"}
+            {category.children.length} child categor
+            {category.children.length === 1 ? "y" : "ies"}
           </div>
         )}
       </CardContent>

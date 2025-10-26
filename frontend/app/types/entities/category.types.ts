@@ -19,7 +19,7 @@ export interface CategoryStats {
 
 export interface CategoryFilters {
   search: string;
-  status: "all" | "active" | "inactive";
+  isActive?: boolean;
   parentId?: number;
 }
 
@@ -28,10 +28,4 @@ export interface PaginationInfo {
   totalPages: number;
   totalItems: number;
   itemsPerPage: number;
-}
-
-export interface CategoryListResponse {
-  categories: Category[];
-  pagination: PaginationInfo;
-  stats: CategoryStats;
 }

@@ -48,4 +48,11 @@ public class CategoryController : BaseController
         var categories = await _categoryService.GetCategoriesAsync(request);
         return Success(categories, "Categories retrieved successfully");
     }
+
+    [HttpGet("parent")]
+    public async Task<IActionResult> GetParentCategories()
+    {
+        var categories = await _categoryService.GetParentCategoriesAsync();
+        return Success(categories, "Categories retrieved successfully");
+    }
 }

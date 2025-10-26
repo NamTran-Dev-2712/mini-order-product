@@ -1,4 +1,4 @@
-import api from "~/configs/axios.config";
+import api from "~/common/configs/axios.config";
 import type {
   ApiResponse,
   ApiResponseError,
@@ -33,6 +33,25 @@ export const categoryService = {
       const res = await api.get<ApiResponse<GetCategoryResponse>>("/category", {
         params,
       });
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
+  getParentCategory: async (): Promise<
+    ApiResponse<GetCategoryResponse | null>
+  > => {
+    try {
+      const res =
+        await api.get<ApiResponse<GetCategoryResponse>>("/category/parent");
       return res.data;
     } catch (error) {
       const err = error as ApiResponseError;
