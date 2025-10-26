@@ -1,9 +1,4 @@
-import {
-  Outlet,
-  redirect,
-  useLoaderData,
-  type LoaderFunctionArgs,
-} from "react-router";
+import { Outlet, useLoaderData, type LoaderFunctionArgs } from "react-router";
 import { Toaster } from "~/components/ui/sonner";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -12,7 +7,7 @@ import { persistor } from "~/store/store";
 import type { LoginResponse } from "~/services/auth/dto/login.response";
 import { authServiceFromServer } from "~/services/auth/auth.server";
 import UserProvider from "~/components/provider/user.provider";
-import { Role } from "~/types/entities/user.types";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   try {
@@ -30,6 +25,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   }
 };
 
+const queryClient = new QueryClient();
+
 const MainLayout = () => {
   const user = useLoaderData<LoginResponse | null>();
 
@@ -37,10 +34,12 @@ const MainLayout = () => {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <UserProvider user={user}>
-          <div className="flex flex-col min-h-screen">
-            <Outlet />
-            <Toaster />
-          </div>
+          <QueryClientProvider client={queryClient}>
+            <div className="flex flex-col min-h-screen">
+              <Outlet />
+              <Toaster />
+            </div>
+          </QueryClientProvider>
         </UserProvider>
       </PersistGate>
     </Provider>

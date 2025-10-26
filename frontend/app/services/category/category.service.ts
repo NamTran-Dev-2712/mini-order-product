@@ -4,6 +4,8 @@ import type {
   ApiResponseError,
 } from "~/types/global/api.response";
 import type { CreateCategoryRequest } from "./dto/create-category.request";
+import type { GetCategoryRequest } from "./dto/get-category.request";
+import type { GetCategoryResponse } from "./dto/get-category.response";
 
 export const categoryService = {
   createCategory: async (
@@ -11,6 +13,26 @@ export const categoryService = {
   ): Promise<ApiResponse<number | null>> => {
     try {
       const res = await api.post<ApiResponse<number | null>>("/category", data);
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
+  getCategory: async (
+    params: GetCategoryRequest,
+  ): Promise<ApiResponse<GetCategoryResponse | null>> => {
+    try {
+      const res = await api.get<ApiResponse<GetCategoryResponse>>("/category", {
+        params,
+      });
       return res.data;
     } catch (error) {
       const err = error as ApiResponseError;

@@ -32,13 +32,13 @@ public class CategoryService : ICategoryService
         // get categories with parent = true
         if (request.isParent != null && request.isParent.Value)
         {
-            query = query.Where(x => x.ParentId != null);
+            query = query.Where(x => x.ParentId == null);
         }
 
         // search
         if (!string.IsNullOrEmpty(request.search))
         {
-            query = query.Where(x => x.Name.Contains(request.search, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(x => EF.Functions.ILike(x.Name, $"{request.search}%"));
         }
 
         // get total
@@ -57,6 +57,7 @@ public class CategoryService : ICategoryService
             Description = x.Description,
             Slug = x.Slug,
             ParentId = x.ParentId,
+            IsActive = x.IsActive,
             // Parent = x.ParentCategory != null ? new CategoryResponse
             // {
             //     Id = x.ParentCategory.Id,

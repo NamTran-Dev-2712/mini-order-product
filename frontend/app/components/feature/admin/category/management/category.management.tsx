@@ -26,6 +26,7 @@ import type {
 import type { CreateCategoryRequest } from "~/services/category/dto/create-category.request";
 import { categoryService } from "~/services/category/category.service";
 import { toast } from "sonner";
+import { useCategories } from "~/hooks/react-query/use-category-query";
 
 const CategoryManagement = () => {
   // State management
@@ -109,6 +110,12 @@ const CategoryManagement = () => {
     //   createAt: new Date("2024-01-20T10:15:00"),
     // },
   ];
+
+  const { data: check, isLoading: isCategoriesLoading } = useCategories({
+    isParent: false,
+  });
+
+  console.log(check);
 
   // Load data
   useEffect(() => {
