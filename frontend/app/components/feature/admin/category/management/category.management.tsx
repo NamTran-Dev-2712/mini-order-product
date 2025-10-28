@@ -34,10 +34,12 @@ import { REQUEST_LIMIT_PER_PAGE } from "~/common/constants/request.constant";
 import { useQueryClient } from "@tanstack/react-query";
 import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 import type { ApiResponseError } from "~/types/global/api.response";
+import ModalDelete from "~/components/common/modal/modal.delete";
 
 const CategoryManagement = () => {
   // State management
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryResponse | null>(null);
   const [stats, setStats] = useState<CategoryStats>({
@@ -106,8 +108,27 @@ const CategoryManagement = () => {
   };
 
   const handleDeleteCategory = (category: CategoryResponse) => {
-    // TODO: Open delete confirmation dialog
-    console.log("Xóa danh mục:", category);
+    setSelectedCategory(category);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedCategory) return;
+
+    const res = await categoryService.deleteCategory(selectedCategory.id);
+
+    if (res.success) {
+      toast.success("Xóa danh mục thành công");
+      queryClient.invalidateQueries({
+        queryKey: [CATEGORY_QUERY_KEY],
+        exact: false,
+      });
+      setIsDeleteModalOpen(false);
+      setSelectedCategory(null);
+    } else {
+      const errMess = getFirstErrorMessage(res as ApiResponseError);
+      toast.error(errMess || res.message || "Xóa danh mục thất bại");
+    }
   };
 
   const handleModalSubmit = async (
@@ -133,7 +154,7 @@ const CategoryManagement = () => {
       return true;
     } else {
       const errMess = getFirstErrorMessage(res as ApiResponseError);
-      toast.error(errMess || "Tạo danh mục thất bại");
+      toast.error(errMess || res.message || "Tạo danh mục thất bại");
       return false;
     }
   };
@@ -186,7 +207,7 @@ const CategoryManagement = () => {
                       <TableRow>
                         <TableHead>Tên</TableHead>
                         <TableHead>Đường dẫn</TableHead>
-                        <TableHead>Danh mục cha</TableHead>
+                        {/* <TableHead>Danh mục cha</TableHead> */}
                         <TableHead>Mô tả</TableHead>
                         <TableHead>Trạng thái</TableHead>
                         <TableHead>Ngày tạo</TableHead>
@@ -243,6 +264,15 @@ const CategoryManagement = () => {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleModalSubmit}
         category={selectedCategory}
+      />
+
+      {/* Modal Delete */}
+      <ModalDelete
+        title={"danh mục"}
+        itemName={selectedCategory?.name || ""}
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onDelete={handleDeleteConfirm}
       />
     </div>
   );

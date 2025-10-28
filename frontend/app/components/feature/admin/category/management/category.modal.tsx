@@ -43,7 +43,6 @@ const CategoryModal = ({
     if (res.success) {
       setParentCategories(res.data?.categories || []);
     }
-    console.log("fetch success");
     setIsParentLoading(false);
   };
 
@@ -74,6 +73,9 @@ const CategoryModal = ({
     if (result && !parentId) {
       fetchParentCategories();
     }
+    setName("");
+    setDescription("");
+    setParentId(undefined);
     setIsLoading(false);
   };
 

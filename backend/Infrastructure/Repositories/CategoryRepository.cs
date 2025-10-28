@@ -9,10 +9,9 @@ public class CategoryRepository : ICategoryRepository
         _context = context;
     }
 
-    public async Task<int> CreateCategoryAsync(Category category)
+    public void CreateCategory(Category category)
     {
         _context.Categories.Add(category);
-        return await _context.SaveChangesAsync();
     }
 
     public IQueryable<Category> GetQueryable()
@@ -33,5 +32,25 @@ public class CategoryRepository : ICategoryRepository
     public async Task<Category?> GetByIdAsync(int id)
     {
         return await _context.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+    }
+
+    public void DeleteCategory(int id)
+    {
+        var category = _context.Categories.FirstOrDefault(x => x.Id == id);
+        if (category != null)
+        {
+            category.IsDeleted = true;
+            _context.Categories.Update(category);
+        }
+    }
+
+    public void DeleteChildrenCategory(int id)
+    {
+        var children = _context.Categories.Where(x => x.ParentId == id).ToList();
+        foreach (var child in children)
+        {
+            child.IsDeleted = true;
+            _context.Categories.Update(child);
+        }
     }
 }

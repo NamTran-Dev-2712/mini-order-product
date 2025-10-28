@@ -1,4 +1,5 @@
 
+using Application.Common.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 public class CategoryService : ICategoryService
@@ -14,20 +15,20 @@ public class CategoryService : ICategoryService
     {
         var category = new Category
         {
-            Name = request.Name,
-            Description = request.Description,
-            Slug = _slugService.GenerateSlug(request.Name),
+            Name = request.Name.Trim(),
+            Description = request.Description != null ? request.Description.Trim() : null,
+            Slug = _slugService.GenerateSlug(request.Name.Trim()),
             ParentId = request.ParentId
         };
 
-        await _uow.Categories.CreateCategoryAsync(category);
+        _uow.Categories.CreateCategory(category);
         await _uow.SaveChangesAsync();
         return category.Id;
     }
 
     public async Task<GetCategoryResponse> GetCategoriesAsync(GetCategoryRequest request)
     {
-        var query = _uow.Categories.GetQueryable();
+        var query = _uow.Categories.GetQueryable().Where(x => x.IsDeleted == false);
 
         // get categories with parent
         if (request.parentId != null)
@@ -95,7 +96,7 @@ public class CategoryService : ICategoryService
 
     public async Task<GetCategoryResponse> GetParentCategoriesAsync()
     {
-        var query = _uow.Categories.GetQueryable().Where(x => x.ParentId == null);
+        var query = _uow.Categories.GetQueryable().Where(x => x.ParentId == null).Where(x => x.IsDeleted == false);
         var total = await query.CountAsync();
         var response = await query.Select(x => new CategoryResponse
         {
@@ -113,5 +114,27 @@ public class CategoryService : ICategoryService
             Total = total,
             Categories = response
         };
+    }
+
+    public async Task<int> DeleteCategoryAsync(int id)
+    {
+        // check if category has children
+        var hasChildren = await IsCategoryHasChildrenAsync(id);
+        if (hasChildren)
+        {
+            throw new BadRequestException("Category has children, cannot delete");
+        }
+
+        // check if category exists product
+        // ...TODO
+
+        _uow.Categories.DeleteCategory(id);
+        await _uow.SaveChangesAsync();
+        return id;
+    }
+
+    public async Task<bool> IsCategoryHasChildrenAsync(int id)
+    {
+        return await _uow.Categories.GetQueryable().AnyAsync(x => x.ParentId == id);
     }
 }

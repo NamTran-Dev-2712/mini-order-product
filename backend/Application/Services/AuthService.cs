@@ -22,7 +22,7 @@ public class AuthService : IAuthService
             FullName = request.FullName
         };
 
-        _uow.Users.CreateUserAsync(user);
+        _uow.Users.CreateUser(user);
         await _uow.SaveChangesAsync();
         return user.Id;
     }

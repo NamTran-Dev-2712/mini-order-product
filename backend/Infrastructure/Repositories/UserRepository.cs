@@ -12,7 +12,7 @@ public class UserRepository : IUserRepository
         this.passwordHasherService = passwordHasherService;
     }
 
-    public void CreateUserAsync(User user)
+    public void CreateUser(User user)
     {
         user.Password = passwordHasherService.HashPassword(user.Password);
         _context.Users.Add(user);

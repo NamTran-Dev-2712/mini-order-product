@@ -55,4 +55,12 @@ public class CategoryController : BaseController
         var categories = await _categoryService.GetParentCategoriesAsync();
         return Success(categories, "Categories retrieved successfully");
     }
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "ADMIN")]
+    public async Task<IActionResult> DeleteCategory(int id)
+    {
+        var categoryId = await _categoryService.DeleteCategoryAsync(id);
+        return Success(categoryId, "Category deleted successfully");
+    }
 }

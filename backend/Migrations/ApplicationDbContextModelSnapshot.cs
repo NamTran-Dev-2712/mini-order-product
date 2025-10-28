@@ -43,6 +43,10 @@ namespace _.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -65,10 +69,15 @@ namespace _.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("\"is_deleted\" = false");
+
                     b.HasIndex("ParentId");
 
-                    b.HasIndex("Name", "Slug")
-                        .IsUnique();
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"is_deleted\" = false");
 
                     b.ToTable("categories");
                 });

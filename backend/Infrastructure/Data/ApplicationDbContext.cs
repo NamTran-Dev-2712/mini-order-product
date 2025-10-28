@@ -19,8 +19,19 @@ public class ApplicationDbContext : DbContext
         // config (optional)
         base.OnModelCreating(modelBuilder);
 
+        // modelBuilder.Entity<Category>()
+        // .HasIndex(c => new { c.Name, c.Slug })
+        // .IsUnique()
+        // .HasFilter("\"is_deleted\" = false");
+
         modelBuilder.Entity<Category>()
-        .HasIndex(c => new { c.Name, c.Slug })
-        .IsUnique();
+        .HasIndex(c => c.Name)
+        .IsUnique()
+        .HasFilter("\"is_deleted\" = false");
+
+        modelBuilder.Entity<Category>()
+        .HasIndex(c => c.Slug)
+        .IsUnique()
+        .HasFilter("\"is_deleted\" = false");
     }
 }

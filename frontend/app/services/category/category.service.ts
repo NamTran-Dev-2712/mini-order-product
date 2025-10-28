@@ -64,4 +64,22 @@ export const categoryService = {
       };
     }
   },
+
+  deleteCategory: async (id: number): Promise<ApiResponse<number | null>> => {
+    try {
+      const res = await api.delete<ApiResponse<number | null>>(
+        `/category/${id}`,
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
 };

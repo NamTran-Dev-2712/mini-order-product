@@ -54,13 +54,13 @@ const CategoryListItem = ({
       </td>
 
       {/* Parent Category */}
-      <td className="p-2 align-middle">
+      {/* <td className="p-2 align-middle">
         <span className="text-muted-foreground">
           {category.parent?.name || (
             <span className="text-muted-foreground/50">—</span>
           )}
         </span>
-      </td>
+      </td> */}
 
       {/* Description */}
       <td className="p-2 align-middle">
