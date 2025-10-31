@@ -6,6 +6,7 @@ import type {
 import type { CreateCategoryRequest } from "./dto/create-category.request";
 import type { GetCategoryRequest } from "./dto/get-category.request";
 import type { GetCategoryResponse } from "./dto/get-category.response";
+import type { UpdateCategoryRequest } from "./dto/update-category.request";
 
 export const categoryService = {
   createCategory: async (
@@ -69,6 +70,27 @@ export const categoryService = {
     try {
       const res = await api.delete<ApiResponse<number | null>>(
         `/category/${id}`,
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
+  updateCategory: async (
+    data: UpdateCategoryRequest,
+  ): Promise<ApiResponse<number | null>> => {
+    try {
+      const res = await api.put<ApiResponse<number | null>>(
+        `/category/${data.id}`,
+        data,
       );
       return res.data;
     } catch (error) {

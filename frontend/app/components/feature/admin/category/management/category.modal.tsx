@@ -9,10 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { Button } from "~/components/ui/button";
 import ModalLayout from "~/components/common/modal/modal.layout";
 import type { CategoryResponse } from "~/services/category/dto/get-category.response";
 import { categoryService } from "~/services/category/category.service";
-import { Loader } from "lucide-react";
+import { Loader, Power, PowerOff } from "lucide-react";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -30,7 +31,9 @@ const CategoryModal = ({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [parentId, setParentId] = useState<number | undefined>(undefined);
+  const [isActive, setIsActive] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isStatusLoading, setIsStatusLoading] = useState(false);
   const [isParentLoading, setIsParentLoading] = useState(false);
   const [parentCategories, setParentCategories] = useState<CategoryResponse[]>(
     [],
@@ -55,6 +58,7 @@ const CategoryModal = ({
       setName(category.name);
       setDescription(category.description || "");
       setParentId(category.parentId);
+      setIsActive(category.isActive);
     } else {
       setName("");
       setDescription("");
@@ -69,14 +73,35 @@ const CategoryModal = ({
       name,
       description,
       parentId,
+      isActive: category ? isActive : false, // Only include isActive for updates
     });
     if (result && !parentId) {
       fetchParentCategories();
     }
-    setName("");
-    setDescription("");
-    setParentId(undefined);
+    if (!category) {
+      // Reset form only for new category creation
+      setName("");
+      setDescription("");
+      setParentId(undefined);
+      setIsActive(false);
+    }
     setIsLoading(false);
+  };
+
+  const handleStatusToggle = async () => {
+    if (!category) return;
+
+    setIsStatusLoading(true);
+
+    const result = await onSubmit({
+      ...category,
+      id: category.id,
+      isActive: !isActive,
+    });
+    if (result) {
+      setIsActive(!isActive);
+    }
+    setIsStatusLoading(false);
   };
 
   const modalTitle = category ? "Chỉnh sửa danh mục" : "Tạo danh mục mới";
@@ -94,6 +119,26 @@ const CategoryModal = ({
       buttonTitle={buttonTitle}
       buttonAction={handleSubmit}
       isLoading={isLoading}
+      extraFooterContent={
+        category && (
+          <Button
+            type="button"
+            variant={isActive ? "destructive" : "default"}
+            onClick={handleStatusToggle}
+            disabled={isStatusLoading || isLoading}
+            className="flex items-center gap-2"
+          >
+            {isStatusLoading ? (
+              <Loader className="w-4 h-4 animate-spin" />
+            ) : isActive ? (
+              <PowerOff className="w-4 h-4" />
+            ) : (
+              <Power className="w-4 h-4" />
+            )}
+            {isActive ? "Vô hiệu hóa" : "Kích hoạt"}
+          </Button>
+        )
+      }
     >
       {isParentLoading ? (
         <Loader className="w-4 h-4" />
@@ -136,6 +181,19 @@ const CategoryModal = ({
               </SelectContent>
             </Select>
           </div>
+          {category && (
+            <div className="space-y-2">
+              <Label>Trạng thái hoạt động</Label>
+              <div className="flex items-center space-x-3 p-3 border rounded-md">
+                <div
+                  className={`w-3 h-3 rounded-full ${isActive ? "bg-green-500" : "bg-red-500"}`}
+                />
+                <span className="text-sm font-medium">
+                  {isActive ? "Đang hoạt động" : "Đã vô hiệu hóa"}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </ModalLayout>

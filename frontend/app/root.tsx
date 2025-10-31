@@ -16,6 +16,7 @@ import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
+  { rel: "icon", href: "/chibi-avatar.webp" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

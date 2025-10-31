@@ -61,7 +61,8 @@ public class CategoryService : ICategoryService
         // pagination
         int page = request.page ?? 1;
         int limit = request.limit ?? 10;
-        query = query.Skip((page - 1) * limit).Take(limit).OrderBy(x => x.Id);
+        query = query.OrderBy(x => x.Id);
+        query = query.Skip((page - 1) * limit).Take(limit);
 
         // response data
         var response = await query.Include(x => x.ParentCategory).Select(x => new CategoryResponse

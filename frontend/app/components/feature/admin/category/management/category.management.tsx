@@ -35,6 +35,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 import type { ApiResponseError } from "~/types/global/api.response";
 import ModalDelete from "~/components/common/modal/modal.delete";
+import type { UpdateCategoryRequest } from "~/services/category/dto/update-category.request";
 
 const CategoryManagement = () => {
   // State management
@@ -134,16 +135,32 @@ const CategoryManagement = () => {
   const handleModalSubmit = async (
     category: Partial<CategoryResponse>,
   ): Promise<boolean> => {
-    const req: CreateCategoryRequest = {
+    const baseReq = {
       name: category.name || "",
       description: category.description || "",
       parentId: category.parentId || undefined,
     };
 
-    const res = await categoryService.createCategory(req);
+    const createReq: CreateCategoryRequest = {
+      ...baseReq,
+    };
+
+    const updateReq: UpdateCategoryRequest = {
+      ...baseReq,
+      id: category.id || 0,
+      isActive: category.isActive || false,
+    };
+
+    const res = selectedCategory
+      ? await categoryService.updateCategory(updateReq)
+      : await categoryService.createCategory(createReq);
 
     if (res.success && res.data) {
-      toast.success("Tạo danh mục thành công");
+      toast.success(
+        selectedCategory
+          ? "Cập nhật danh mục thành công"
+          : "Tạo danh mục thành công",
+      );
       setIsModalOpen(false);
 
       queryClient.invalidateQueries({
@@ -154,7 +171,11 @@ const CategoryManagement = () => {
       return true;
     } else {
       const errMess = getFirstErrorMessage(res as ApiResponseError);
-      toast.error(errMess || res.message || "Tạo danh mục thất bại");
+      toast.error(
+        errMess || res.message || selectedCategory
+          ? "Cập nhật danh mục thất bại"
+          : "Tạo danh mục thất bại",
+      );
       return false;
     }
   };
