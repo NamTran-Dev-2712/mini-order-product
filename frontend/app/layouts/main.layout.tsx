@@ -1,7 +1,7 @@
 import { Outlet, useLoaderData, type LoaderFunctionArgs } from "react-router";
 import { Toaster } from "~/components/ui/sonner";
 import { Provider } from "react-redux";
-import { PersistGate } from "redux-persist/integration/react";
+import { PersistGate } from "redux-persist/lib/integration/react.js";
 import { store } from "~/store/store";
 import { persistor } from "~/store/store";
 import type { LoginResponse } from "~/services/auth/dto/login.response";

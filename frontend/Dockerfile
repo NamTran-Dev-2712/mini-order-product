@@ -1,22 +1,27 @@
-FROM node:20-alpine AS development-dependencies-env
-COPY . /app
-WORKDIR /app
-RUN npm ci
+# ========== SINGLE STAGE BUILD ==========
+# Sử dụng Node.js phiên bản 22.16.0 với Alpine Linux (nhẹ)
+FROM node:22.16.0-alpine
 
-FROM node:20-alpine AS production-dependencies-env
-COPY ./package.json package-lock.json /app/
-WORKDIR /app
-RUN npm ci --omit=dev
+# Cài đặt pnpm toàn cục
+RUN npm install -g pnpm
 
-FROM node:20-alpine AS build-env
-COPY . /app/
-COPY --from=development-dependencies-env /app/node_modules /app/node_modules
+# Thiết lập thư mục làm việc
 WORKDIR /app
-RUN npm run build
 
-FROM node:20-alpine
-COPY ./package.json package-lock.json /app/
-COPY --from=production-dependencies-env /app/node_modules /app/node_modules
-COPY --from=build-env /app/build /app/build
-WORKDIR /app
-CMD ["npm", "run", "start"]
+# Copy package.json và lock file
+COPY package.json pnpm-lock.yaml* ./
+
+# Install tất cả dependencies (cả dev và production)
+RUN pnpm install --frozen-lockfile
+
+# Copy toàn bộ source code
+COPY . .
+
+# Build ứng dụng
+RUN pnpm run build
+
+# Expose port 5173 (port mà Remix dev server thường dùng)
+EXPOSE 5173
+
+# Command để chạy ứng dụng
+CMD ["pnpm", "start"]
