@@ -53,4 +53,9 @@ public class CategoryRepository : ICategoryRepository
             _context.Categories.Update(child);
         }
     }
+
+    public void UpdateCategory(Category category)
+    {
+        _context.Categories.Update(category);
+    }
 }

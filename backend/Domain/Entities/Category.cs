@@ -42,4 +42,16 @@ public class Category
     public virtual Category? ParentCategory { get; set; }
     public virtual ICollection<Category>? ChildCategories { get; set; }
     public virtual ICollection<Product>? Products { get; set; }
+
+    public void SetUpdateCategory(UpdateCategoryRequest request, ISlugService _slugService)
+    {
+        this.Name = request.Name;
+        this.Description = request.Description ?? this.Description;
+        this.IsActive = request.IsActive ?? this.IsActive;
+        this.Slug = _slugService.GenerateSlug(request.Name.Trim());
+        this.ParentId = request.ParentId;
+        this.UpdateAt = DateTime.UtcNow;
+    }
 }
+
+

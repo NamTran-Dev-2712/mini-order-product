@@ -133,6 +133,44 @@ public class CategoryService : ICategoryService
         return id;
     }
 
+    public async Task<int> UpdateCategoryAsync(UpdateCategoryRequest request)
+    {
+        var category = await _uow.Categories.GetByIdAsync(request.Id);
+
+        // check if category exists
+        if (category == null)
+        {
+            throw new NotFoundException("Category not found");
+        }
+
+        // check if category is root and trying to set parent
+        bool isHasChildren = await IsCategoryHasChildrenAsync(request.Id);
+        if (category.ParentId == null && request.ParentId != null && isHasChildren)
+        {
+            throw new BadRequestException("Cannot set parent category for root category");
+        }
+
+        category.SetUpdateCategory(request, _slugService);
+
+        // check is active
+        if (request.IsActive != null && request.IsActive.Value == true)
+        {
+            // category is child active but parent is not active
+            if (!isHasChildren && category.ParentId != null)
+            {
+                var parent = await _uow.Categories.GetByIdAsync(category.ParentId.Value);
+                if (parent != null && !parent.IsActive)
+                {
+                    throw new BadRequestException("Parent category is not active");
+                }
+            }
+        }
+
+        _uow.Categories.UpdateCategory(category);
+        await _uow.SaveChangesAsync();
+        return category.Id;
+    }
+
     public async Task<bool> IsCategoryHasChildrenAsync(int id)
     {
         return await _uow.Categories.GetQueryable().AnyAsync(x => x.ParentId == id);

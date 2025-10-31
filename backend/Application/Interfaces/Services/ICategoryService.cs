@@ -4,4 +4,5 @@ public interface ICategoryService
     Task<GetCategoryResponse> GetCategoriesAsync(GetCategoryRequest request);
     Task<GetCategoryResponse> GetParentCategoriesAsync();
     Task<int> DeleteCategoryAsync(int id);
+    Task<int> UpdateCategoryAsync(UpdateCategoryRequest request);
 }

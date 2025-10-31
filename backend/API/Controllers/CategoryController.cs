@@ -63,4 +63,22 @@ public class CategoryController : BaseController
         var categoryId = await _categoryService.DeleteCategoryAsync(id);
         return Success(categoryId, "Category deleted successfully");
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateCategory(int id, UpdateCategoryRequest request, [FromServices] IValidator<UpdateCategoryRequest> validator)
+    {
+        request.Id = id;
+        var validationResult = await validator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            var modelState = new ModelStateDictionary();
+            foreach (var error in validationResult.Errors)
+            {
+                modelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            return ValidationErrors(modelState);
+        }
+        await _categoryService.UpdateCategoryAsync(request);
+        return Success(request.Id, "Category updated successfully");
+    }
 }

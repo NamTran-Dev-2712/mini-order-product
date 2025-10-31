@@ -7,4 +7,5 @@ public interface ICategoryRepository
     Task<Category?> GetByIdAsync(int id);
     void DeleteCategory(int id);
     void DeleteChildrenCategory(int id);
+    void UpdateCategory(Category category);
 }
