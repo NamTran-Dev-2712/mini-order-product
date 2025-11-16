@@ -273,7 +273,7 @@ const ProductFilter = ({
 
         {/* Add Product Button */}
         <Button
-          onClick={() => navigate("/admin/product/create")}
+          onClick={() => navigate("/admin/products/create")}
           disabled={isLoading}
           className="sm:ml-auto"
         >
