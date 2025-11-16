@@ -34,6 +34,11 @@ export default [
           route("dashboard", "./routes/admin/dashboard.tsx"),
 
           ...prefix("products", [
+            // product
+            index("./routes/admin/product/product.management.tsx"),
+            route("create", "./routes/admin/product/product.create.tsx"),
+
+            // categories
             route("categories", "./routes/admin/categories.tsx"),
           ]),
         ]),

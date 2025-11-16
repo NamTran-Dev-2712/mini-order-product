@@ -1,4 +1,3 @@
-import React from "react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
@@ -100,18 +99,7 @@ const EmptyList = ({
         {actionLabel && onAction && (
           <div className={cn("mt-6", animate && "animate-fade-in-delay-2")}>
             <Button onClick={onAction} className="gap-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4"
-              >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+              <FolderOpen className="h-4 w-4" />
               {actionLabel}
             </Button>
           </div>
