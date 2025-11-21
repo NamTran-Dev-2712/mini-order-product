@@ -14,3 +14,7 @@ export const formatCurrency = (value: number) => {
     currency: "VND",
   }).format(value);
 };
+
+export const formatImageUrl = (url: string) => {
+  return import.meta.env.VITE_API_URL + url;
+};

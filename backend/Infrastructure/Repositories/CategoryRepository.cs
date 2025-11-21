@@ -34,6 +34,11 @@ public class CategoryRepository : ICategoryRepository
         return await _context.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
     }
 
+    public async Task<Category[]> GetChildCategoryAsync(int id)
+    {
+        return await _context.Categories.AsNoTracking().Where(x => x.ParentId == id).ToArrayAsync();
+    }
+
     public void DeleteCategory(int id)
     {
         var category = _context.Categories.FirstOrDefault(x => x.Id == id);

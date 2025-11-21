@@ -57,20 +57,25 @@ import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 const ProductCreate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
-  const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
+  const [uploadedImagePreview, setUploadedImagePreview] = useState<
+    string | null
+  >(null);
   const [activeTab, setActiveTab] = useState("basic");
-  const [selectedParentId, setSelectedParentId] = useState<number | undefined>(undefined);
+  const [selectedParentId, setSelectedParentId] = useState<number | undefined>(
+    undefined,
+  );
   const [childCategories, setChildCategories] = useState<Category[]>([]);
   const [isLoadingChildren, setIsLoadingChildren] = useState(false);
   const navigate = useNavigate();
 
   // Fetch parent categories
-  const { data: parentCategoriesData, isLoading: isLoadingParents } = useCategories({
-    search: "",
-    isActive: true,
-    isParent: true, // Get only parent categories
-    parentId: undefined,
-  });
+  const { data: parentCategoriesData, isLoading: isLoadingParents } =
+    useCategories({
+      search: "",
+      isActive: true,
+      isParent: true, // Get only parent categories
+      parentId: undefined,
+    });
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(createProductSchema),
@@ -113,11 +118,11 @@ const ProductCreate = () => {
   const handleParentCategoryChange = async (parentId: string) => {
     const parentIdNum = parseInt(parentId);
     setSelectedParentId(parentIdNum);
-    
+
     // Reset child category and form value
     setChildCategories([]);
     form.setValue("categoryId", undefined);
-    
+
     if (parentIdNum) {
       setIsLoadingChildren(true);
       try {
@@ -127,10 +132,10 @@ const ProductCreate = () => {
           isParent: false,
           parentId: parentIdNum || undefined,
         });
-        
+
         if (response.success && response.data?.categories) {
           // Transform CategoryResponse to Category type
-          const transformedCategories = response.data.categories.map(cat => ({
+          const transformedCategories = response.data.categories.map((cat) => ({
             id: cat.id,
             parentId: cat.parentId,
             name: cat.name,
@@ -141,10 +146,12 @@ const ProductCreate = () => {
             updateAt: new Date(), // Add current date as updateAt
           }));
           setChildCategories(transformedCategories);
-          
+
           // If no child categories, show error
           if (response.data.categories.length === 0) {
-            toast.error("Danh mục này không có danh mục con. Vui lòng chọn danh mục khác.");
+            toast.error(
+              "Danh mục này không có danh mục con. Vui lòng chọn danh mục khác.",
+            );
           }
         }
       } catch (error) {
@@ -206,7 +213,7 @@ const ProductCreate = () => {
       data.append("price", values.price.toString());
       data.append("stockQuantity", values.stockQuantity.toString());
       data.append("isActive", values.isActive.toString());
-      
+
       // Only append image if it exists
       if (uploadedImage) {
         data.append("image", uploadedImage);
@@ -227,7 +234,7 @@ const ProductCreate = () => {
 
       if (response.success) {
         toast.success("Tạo sản phẩm thành công!");
-        
+
         // Reset form
         form.reset();
         setUploadedImage(null);
@@ -416,14 +423,16 @@ const ProductCreate = () => {
                             </SelectContent>
                           </Select>
                           <FormDescription>
-                            {selectedParentId && childCategories.length === 0 && !isLoadingChildren && (
-                              <div className="flex items-center gap-2 text-destructive">
-                                <AlertCircle className="h-4 w-4" />
-                                <span className="text-sm">
-                                  Danh mục cha này không có danh mục con
-                                </span>
-                              </div>
-                            )}
+                            {selectedParentId &&
+                              childCategories.length === 0 &&
+                              !isLoadingChildren && (
+                                <div className="flex items-center gap-2 text-destructive">
+                                  <AlertCircle className="h-4 w-4" />
+                                  <span className="text-sm">
+                                    Danh mục cha này không có danh mục con
+                                  </span>
+                                </div>
+                              )}
                             {isLoadingChildren && (
                               <span className="text-sm text-muted-foreground">
                                 Đang tải danh mục con...
@@ -664,9 +673,7 @@ const ProductCreate = () => {
                           <h3 className="text-sm font-medium">
                             Hình ảnh đã tải lên
                           </h3>
-                          <Badge variant="secondary">
-                            1 ảnh
-                          </Badge>
+                          <Badge variant="secondary">1 ảnh</Badge>
                         </div>
                         <div className="flex justify-center">
                           <div className="relative group aspect-square max-w-sm rounded-lg border overflow-hidden">

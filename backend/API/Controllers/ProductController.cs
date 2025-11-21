@@ -31,4 +31,21 @@ public class ProductController : BaseController
         var productId = await _productService.CreateProductAsync(request);
         return Success(productId, "Product created successfully");
     }
+
+    [HttpGet("")]
+    public async Task<IActionResult> GetProducts([FromQuery] GetProductRequest request, [FromServices] IValidator<GetProductRequest> validator)
+    {
+        var validationResult = await validator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            var modelState = new ModelStateDictionary();
+            foreach (var error in validationResult.Errors)
+            {
+                modelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            return ValidationErrors(modelState);
+        }
+        var response = await _productService.GetProductsAsync(request);
+        return Success(response);
+    }
 }

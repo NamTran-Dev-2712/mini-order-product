@@ -1,5 +1,6 @@
 
 using Application.Common.Exceptions;
+using Microsoft.EntityFrameworkCore;
 
 public class ProductService : IProductService
 {
@@ -31,5 +32,85 @@ public class ProductService : IProductService
         _uow.Products.CreateProduct(product);
         await _uow.SaveChangesAsync();
         return product.Id;
+    }
+
+    public async Task<GetProductResponse> GetProductsAsync(GetProductRequest request)
+    {
+        var query = _uow.Products.GetQueryable().Where(x => x.IsDeleted == false);
+
+        // filter by isActive
+        if (request.isActive != null)
+        {
+            query = query.Where(x => x.IsActive == request.isActive.Value);
+        }
+
+        // search
+        if (!string.IsNullOrEmpty(request.search))
+        {
+            query = query.Where(x => EF.Functions.ILike(x.Name, $"{request.search}%"));
+        }
+
+        // filter by category
+        if (request.categoryId != null)
+        {
+            var childCategories = await _uow.Categories.GetChildCategoryAsync(request.categoryId.Value);
+
+            var ids = childCategories.Select(x => x.Id).ToArray();
+
+            query = query.Where(x => ids.Contains(x.CategoryId));
+        }
+
+        // filter by price
+        if (request.minPrice != null || request.maxPrice != null)
+        {
+            int minPrice = request.minPrice ?? 0;
+            int maxPrice = request.maxPrice ?? int.MaxValue;
+
+            query = query.Where(x => x.Price >= minPrice && x.Price <= maxPrice);
+        }
+
+        // filter by status
+        if (request.status != null)
+        {
+            if (request.status == ProductStatus.OUT_OF_STOCK)
+            {
+                query = query.Where(x => x.StockQuantity == 0);
+            }
+            else if (request.status == ProductStatus.IN_STOCK)
+            {
+                query = query.Where(x => x.StockQuantity > 0);
+            }
+        }
+
+        // get total
+        var total = await query.CountAsync();
+
+        // pagination
+        int page = request.page ?? 1;
+        int limit = request.limit ?? 10;
+        query = query.OrderBy(x => x.Id);
+        query = query.Skip((page - 1) * limit).Take(limit);
+
+        // response data
+        var response = await query.Include(x => x.Category).Select(x => new ProductResponse
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Slug = x.Slug,
+            IsActive = x.IsActive,
+            CreatedAt = x.CreateAt,
+            Image = x.Image ?? "default.jpg",
+            Price = x.Price,
+            StockQuantity = x.StockQuantity,
+            CategoryName = x.Category.Name,
+        }).ToArrayAsync();
+
+        return new GetProductResponse
+        {
+            Limit = limit,
+            Page = page,
+            Total = total,
+            Products = response
+        };
     }
 }

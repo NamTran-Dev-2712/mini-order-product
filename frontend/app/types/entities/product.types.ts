@@ -49,3 +49,8 @@ export interface PaginationInfo {
   totalItems: number;
   itemsPerPage: number;
 }
+
+export enum ProductStatus {
+  IN_STOCK = "IN_STOCK",
+  OUT_OF_STOCK = "OUT_OF_STOCK",
+}
