@@ -1,4 +1,6 @@
 
+using Microsoft.Extensions.FileProviders;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // setup swagger
@@ -32,6 +34,22 @@ else
 {
     app.UseCors("Development");
 }
+
+// check if uploads directory exists
+var uploadsPath = Path.Combine(builder.Environment.ContentRootPath, "Uploads");
+if (!Directory.Exists(uploadsPath))
+{
+    Directory.CreateDirectory(uploadsPath);
+}
+
+// config static files
+var staticFileSettings = builder.Configuration.GetSection("StaticFileSettings").Get<StaticFileSettings>();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(builder.Environment.ContentRootPath, staticFileSettings.ImagePath)),
+    RequestPath = staticFileSettings.RequestPath
+});
 
 app.UseMiddleware<ExceptionMiddleware>();
 app.MapControllers();

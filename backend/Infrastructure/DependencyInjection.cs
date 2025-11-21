@@ -42,14 +42,20 @@ public static class DependencyInjection
             };
         });
 
+        // config static files
+        services.Configure<StaticFileSettings>(configuration.GetSection("StaticFileSettings"));
+        services.Configure<StorageSettings>(configuration.GetSection("StorageSettings"));
+
         // repositores
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // services
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IProductService, ProductService>();
 
         // hash password service
         services.AddScoped<IPasswordHasherService, BCryptPasswordHasherService>();
@@ -62,5 +68,8 @@ public static class DependencyInjection
 
         // slug service
         services.AddScoped<ISlugService, SlugService>();
+
+        // image service
+        services.AddScoped<IImageService, ImageService>();
     }
 }

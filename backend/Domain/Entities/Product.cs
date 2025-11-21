@@ -27,6 +27,8 @@ public class Product
     [MaxLength(1000)]
     [Column("description")]
     public string? Description { get; set; }
+    [Column("image")]
+    public string? Image { get; set; }
 
     [Column("price", TypeName = "decimal(10,2)")]
     public decimal Price { get; set; }
@@ -36,6 +38,9 @@ public class Product
 
     [Column("is_active")]
     public bool IsActive { get; set; } = false;
+
+    [Column("is_deleted")]
+    public bool IsDeleted { get; set; } = false;
 
     [Column("create_at")]
     public DateTime CreateAt { get; set; } = DateTime.UtcNow;

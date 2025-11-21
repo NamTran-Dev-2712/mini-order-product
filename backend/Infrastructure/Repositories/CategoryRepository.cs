@@ -58,4 +58,9 @@ public class CategoryRepository : ICategoryRepository
     {
         _context.Categories.Update(category);
     }
+
+    public async Task<bool> IsChildCategoryAsync(int id)
+    {
+        return await _context.Categories.AnyAsync(x => x.ParentId == id);
+    }
 }
