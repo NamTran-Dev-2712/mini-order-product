@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -39,51 +39,38 @@ import {
   Tag,
   FileText,
   Power,
+  AlertCircle,
 } from "lucide-react";
-import type { Category } from "~/types/entities/product.types";
+import type { Category } from "~/types/entities/category.types";
 import { useNavigate } from "react-router";
 import {
   createProductSchema,
   type ProductFormValues,
 } from "~/lib/validation/admin/product/create-product.schema";
-
-// Mock categories
-const mockCategories: Category[] = [
-  {
-    id: 1,
-    name: "Điện thoại",
-    slug: "dien-thoai",
-    isActive: true,
-    createAt: new Date(),
-  },
-  {
-    id: 2,
-    name: "Laptop",
-    slug: "laptop",
-    isActive: true,
-    createAt: new Date(),
-  },
-  {
-    id: 3,
-    name: "Phụ kiện",
-    slug: "phu-kien",
-    isActive: true,
-    createAt: new Date(),
-  },
-  {
-    id: 4,
-    name: "Đồng hồ",
-    slug: "dong-ho",
-    isActive: false,
-    createAt: new Date(),
-  },
-];
+import { useCategories } from "~/hooks/react-query/use-category-query";
+import { categoryService } from "~/services/category/category.service";
+import { productService } from "~/services/product/product.service";
+import type { CreateProductRequest } from "~/services/product/dto/create-product.request";
+import type { ApiResponseError } from "~/types/global/api.response";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 
 const ProductCreate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("basic");
+  const [selectedParentId, setSelectedParentId] = useState<number | undefined>(undefined);
+  const [childCategories, setChildCategories] = useState<Category[]>([]);
+  const [isLoadingChildren, setIsLoadingChildren] = useState(false);
   const navigate = useNavigate();
+
+  // Fetch parent categories
+  const { data: parentCategoriesData, isLoading: isLoadingParents } = useCategories({
+    search: "",
+    isActive: true,
+    isParent: true, // Get only parent categories
+    parentId: undefined,
+  });
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(createProductSchema),
@@ -122,6 +109,53 @@ const ProductCreate = () => {
     }
   };
 
+  // Handle parent category change
+  const handleParentCategoryChange = async (parentId: string) => {
+    const parentIdNum = parseInt(parentId);
+    setSelectedParentId(parentIdNum);
+    
+    // Reset child category and form value
+    setChildCategories([]);
+    form.setValue("categoryId", undefined);
+    
+    if (parentIdNum) {
+      setIsLoadingChildren(true);
+      try {
+        const response = await categoryService.getCategory({
+          search: "",
+          isActive: true,
+          isParent: false,
+          parentId: parentIdNum || undefined,
+        });
+        
+        if (response.success && response.data?.categories) {
+          // Transform CategoryResponse to Category type
+          const transformedCategories = response.data.categories.map(cat => ({
+            id: cat.id,
+            parentId: cat.parentId,
+            name: cat.name,
+            slug: cat.slug,
+            description: cat.description || undefined,
+            isActive: cat.isActive,
+            createAt: cat.createdAt,
+            updateAt: new Date(), // Add current date as updateAt
+          }));
+          setChildCategories(transformedCategories);
+          
+          // If no child categories, show error
+          if (response.data.categories.length === 0) {
+            toast.error("Danh mục này không có danh mục con. Vui lòng chọn danh mục khác.");
+          }
+        }
+      } catch (error) {
+        toast.error("Không thể tải danh mục con. Vui lòng thử lại.");
+        console.error("Error fetching child categories:", error);
+      } finally {
+        setIsLoadingChildren(false);
+      }
+    }
+  };
+
   // Handle image upload
   const handleImageUpload = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -130,10 +164,11 @@ const ProductCreate = () => {
 
       const file = files[0]; // Only take the first file
       if (file.type.startsWith("image/")) {
+        setUploadedImage(file);
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result as string;
-          setUploadedImage(result);
+          setUploadedImagePreview(result);
           // Update form value
           form.setValue("images", result);
         };
@@ -146,6 +181,7 @@ const ProductCreate = () => {
   // Remove uploaded image
   const removeImage = () => {
     setUploadedImage(null);
+    setUploadedImagePreview(null);
     form.setValue("images", "");
   };
 
@@ -154,27 +190,59 @@ const ProductCreate = () => {
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Validate that categoryId is selected
+      if (!values.categoryId) {
+        toast.error("Vui lòng chọn danh mục con (danh mục cuối cùng)");
+        setIsSubmitting(false);
+        return;
+      }
 
-      // Include uploaded image in the form data
-      const productData = {
-        ...values,
-        images: uploadedImage || "",
-      };
+      // Transform form data to CreateProductRequest format
+      const data = new FormData();
+      console.log(values);
+      data.append("name", values.name);
+      data.append("description", values.description || "");
+      data.append("categoryId", values.categoryId.toString());
+      data.append("price", values.price.toString());
+      data.append("stockQuantity", values.stockQuantity.toString());
+      data.append("isActive", values.isActive.toString());
+      
+      // Only append image if it exists
+      if (uploadedImage) {
+        data.append("image", uploadedImage);
+      }
 
-      console.log("Product data:", productData);
+      // const productData: CreateProductRequest = {
+      //   name: values.name,
+      //   description: values.description || "",
+      //   categoryId: values.categoryId,
+      //   price: values.price,
+      //   stockQuantity: values.stockQuantity,
+      //   isActive: values.isActive,
+      //   image: uploadedImage,
+      // };
 
-      toast.success("Tạo sản phẩm thành công!");
+      // Call real API service
+      const response = await productService.createProduct(data);
 
-      // Reset form
-      form.reset();
-      setUploadedImage(null);
+      if (response.success) {
+        toast.success("Tạo sản phẩm thành công!");
+        
+        // Reset form
+        form.reset();
+        setUploadedImage(null);
+        setSelectedParentId(undefined);
+        setChildCategories([]);
 
-      // Here you would typically navigate back to product list
-      // navigate("/admin/products");
+        // Navigate back to product list
+        navigate("/admin/products");
+      } else {
+        const errMess = getFirstErrorMessage(response as ApiResponseError);
+        toast.error(errMess || response.message || "Tạo sản phẩm thất bại");
+      }
     } catch (error) {
-      toast.error("Có lỗi xảy ra khi tạo sản phẩm");
+      console.error("Create product error:", error);
+      toast.error("Có lỗi xảy ra khi tạo sản phẩm. Vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
     }
@@ -281,26 +349,63 @@ const ProductCreate = () => {
                     />
                   </div>
 
-                  <FormField
-                    control={form.control}
-                    name="categoryId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Danh mục *</FormLabel>
-                        <Select
-                          onValueChange={(value) =>
-                            field.onChange(parseInt(value))
-                          }
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Chọn danh mục" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {mockCategories
-                              .filter((cat) => cat.isActive)
-                              .map((category) => (
+                  {/* Parent Category Selection */}
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="categoryId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Danh mục cha *</FormLabel>
+                          <Select
+                            onValueChange={handleParentCategoryChange}
+                            disabled={isLoadingParents}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Chọn danh mục cha" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {parentCategoriesData?.categories
+                                ?.filter((cat) => cat.isActive)
+                                .map((category) => (
+                                  <SelectItem
+                                    key={category.id}
+                                    value={category.id.toString()}
+                                  >
+                                    {category.name}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Chọn danh mục cha để hiển thị danh mục con
+                          </FormDescription>
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Child Category Selection */}
+                    <FormField
+                      control={form.control}
+                      name="categoryId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Danh mục con *</FormLabel>
+                          <Select
+                            onValueChange={(value) =>
+                              field.onChange(parseInt(value))
+                            }
+                            disabled={!selectedParentId || isLoadingChildren}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Chọn danh mục con" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {childCategories.map((category) => (
                                 <SelectItem
                                   key={category.id}
                                   value={category.id.toString()}
@@ -308,12 +413,33 @@ const ProductCreate = () => {
                                   {category.name}
                                 </SelectItem>
                               ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            {selectedParentId && childCategories.length === 0 && !isLoadingChildren && (
+                              <div className="flex items-center gap-2 text-destructive">
+                                <AlertCircle className="h-4 w-4" />
+                                <span className="text-sm">
+                                  Danh mục cha này không có danh mục con
+                                </span>
+                              </div>
+                            )}
+                            {isLoadingChildren && (
+                              <span className="text-sm text-muted-foreground">
+                                Đang tải danh mục con...
+                              </span>
+                            )}
+                            {!selectedParentId && (
+                              <span className="text-sm text-muted-foreground">
+                                Vui lòng chọn danh mục cha trước
+                              </span>
+                            )}
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
                   <FormField
                     control={form.control}
@@ -545,7 +671,7 @@ const ProductCreate = () => {
                         <div className="flex justify-center">
                           <div className="relative group aspect-square max-w-sm rounded-lg border overflow-hidden">
                             <img
-                              src={uploadedImage}
+                              src={uploadedImagePreview || ""}
                               alt="Product image"
                               className="object-cover w-full h-full"
                             />
