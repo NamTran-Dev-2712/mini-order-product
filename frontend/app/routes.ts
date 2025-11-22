@@ -37,6 +37,7 @@ export default [
             // product
             index("./routes/admin/product/product.management.tsx"),
             route("create", "./routes/admin/product/product.create.tsx"),
+            route("update/:id", "./routes/admin/product/product.update.tsx"),
 
             // categories
             route("categories", "./routes/admin/categories.tsx"),

@@ -64,6 +64,7 @@ public class Product
 
         if (request.IsUpdateImage)
         {
+            await imageService.DeleteImageAsync(Image ?? "");
             var imageUrl = await imageService.UploadImageAsync(request.Image);
             Image = imageUrl;
         }

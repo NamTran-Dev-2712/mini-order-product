@@ -14,18 +14,18 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductRequest>
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Name is required")
-            .MustAsync(async (name, cancellation) =>
+            .MustAsync(async (request, name, cancellation) =>
             {
                 var product = await _uow.Products.GetByNameAsync(name.Trim());
-                return product == null;
+                return product == null || product.Id == request.Id;
             }).WithMessage("Product already exists");
 
         RuleFor(x => x.Slug)
-            .MustAsync(async (slug, cancellation) =>
+            .MustAsync(async (request, slug, cancellation) =>
             {
                 if (string.IsNullOrWhiteSpace(slug)) return true;
                 var product = await _uow.Products.GetBySlugAsync(slug.Trim());
-                return product == null;
+                return product == null || product.Id == request.Id;
             }).WithMessage("Slug already exists");
 
         RuleFor(x => x.Description)
@@ -60,8 +60,5 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductRequest>
                 return !await _uow.Categories.IsChildCategoryAsync(categoryId);
             })
             .WithMessage("Category is a child category");
-
-        RuleFor(x => x.IsUpdateImage)
-            .NotEmpty().WithMessage("Is update image is required");
     }
 }

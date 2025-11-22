@@ -115,7 +115,7 @@ const ProductManagement = () => {
 
   const handleEditProduct = (product: ProductResponse) => {
     // Navigate to edit page (or open modal - based on your preference)
-    navigate(`/admin/products/${product.id}/edit`);
+    navigate(`/admin/products/update/${product.id}`);
   };
 
   const handleDeleteProduct = (product: ProductResponse) => {
@@ -129,9 +129,7 @@ const ProductManagement = () => {
     setIsSubmitting(true);
 
     try {
-      // For now, we'll simulate delete since deleteProduct might not be implemented yet
-      // const res = await productService.deleteProduct(selectedProduct.id);
-      const res = { success: true, message: "Xóa sản phẩm thành công" };
+      const res = await productService.deleteProduct(selectedProduct.id);
 
       if (res.success) {
         toast.success("Xóa sản phẩm thành công");
