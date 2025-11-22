@@ -55,4 +55,28 @@ public class ProductController : BaseController
         var response = await _productService.GetProductDetailAsync(id);
         return Success(response);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateProduct(int id, [FromForm] UpdateProductRequest request, [FromServices] IValidator<UpdateProductRequest> validator)
+    {
+        var validationResult = await validator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            var modelState = new ModelStateDictionary();
+            foreach (var error in validationResult.Errors)
+            {
+                modelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            return ValidationErrors(modelState);
+        }
+        var response = await _productService.UpdateProductAsync(request);
+        return Success(response);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteProduct(int id)
+    {
+        var response = await _productService.DeleteProductAsync(id);
+        return Success(response);
+    }
 }

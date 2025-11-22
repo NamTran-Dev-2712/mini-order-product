@@ -51,4 +51,21 @@ public class Product
     // Navigation properties
     public virtual Category? Category { get; set; }
     public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+
+    public async Task SetUpdateProduct(UpdateProductRequest request, IImageService imageService)
+    {
+        Name = request.Name;
+        Slug = request.Slug;
+        Description = request.Description;
+        Price = request.Price;
+        StockQuantity = request.StockQuantity;
+        IsActive = request.IsActive;
+        CategoryId = request.CategoryId;
+
+        if (request.IsUpdateImage)
+        {
+            var imageUrl = await imageService.UploadImageAsync(request.Image);
+            Image = imageUrl;
+        }
+    }
 }

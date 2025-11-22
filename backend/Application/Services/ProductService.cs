@@ -42,6 +42,13 @@ public class ProductService : IProductService
         return product.Id;
     }
 
+    public async Task<int> DeleteProductAsync(int id)
+    {
+        _uow.Products.DeleteProduct(id);
+        await _uow.SaveChangesAsync();
+        return id;
+    }
+
     public async Task<GetProductDetailResponse> GetProductDetailAsync(int id)
     {
         var product = await _uow.Products.GetByIdAsync(id);
@@ -146,5 +153,17 @@ public class ProductService : IProductService
             Total = total,
             Products = response
         };
+    }
+
+    public async Task<int> UpdateProductAsync(UpdateProductRequest request)
+    {
+        var product = await _uow.Products.GetByIdAsync(request.Id);
+        if (product == null) return 0;
+
+        await product.SetUpdateProduct(request, _imageService);
+        _uow.Products.UpdateProduct(product);
+
+        await _uow.SaveChangesAsync();
+        return product.Id;
     }
 }
