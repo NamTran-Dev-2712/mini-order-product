@@ -14,6 +14,7 @@ import ModalLayout from "~/components/common/modal/modal.layout";
 import type { CategoryResponse } from "~/services/category/dto/get-category.response";
 import { categoryService } from "~/services/category/category.service";
 import { Loader, Power, PowerOff } from "lucide-react";
+import { generateSlug } from "~/common/helpers/generate-slug.helper";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -29,9 +30,11 @@ const CategoryModal = ({
   category,
 }: CategoryModalProps) => {
   const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [parentId, setParentId] = useState<number | undefined>(undefined);
   const [isActive, setIsActive] = useState(false);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isStatusLoading, setIsStatusLoading] = useState(false);
   const [isParentLoading, setIsParentLoading] = useState(false);
@@ -56,21 +59,45 @@ const CategoryModal = ({
   useEffect(() => {
     if (category) {
       setName(category.name);
+      setSlug(category.slug || "");
       setDescription(category.description || "");
       setParentId(category.parentId);
       setIsActive(category.isActive);
     } else {
       setName("");
+      setSlug("");
       setDescription("");
       setParentId(undefined);
     }
   }, [category]);
+
+  // Handle name change to auto-generate slug
+  const handleNameChange = (value: string) => {
+    setName(value);
+
+    // Only auto-generate slug if user hasn't manually edited it
+    if (!isSlugManuallyEdited) {
+      setSlug(generateSlug(value));
+    }
+  };
+
+  // Handle slug change to track manual editing
+  const handleSlugChange = (value: string) => {
+    setSlug(value);
+    // If user clears slug field, reset the manual edit flag
+    if (!value.trim()) {
+      setIsSlugManuallyEdited(false);
+    } else {
+      setIsSlugManuallyEdited(true);
+    }
+  };
 
   const handleSubmit = async () => {
     setIsLoading(true);
     const result = await onSubmit({
       id: category?.id,
       name,
+      slug,
       description,
       parentId,
       isActive: category ? isActive : false, // Only include isActive for updates
@@ -81,9 +108,11 @@ const CategoryModal = ({
     if (!category) {
       // Reset form only for new category creation
       setName("");
+      setSlug("");
       setDescription("");
       setParentId(undefined);
       setIsActive(false);
+      setIsSlugManuallyEdited(false);
     }
     setIsLoading(false);
   };
@@ -149,8 +178,17 @@ const CategoryModal = ({
             <Input
               id="name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Ví dụ: Đồ điện tử"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="slug">Đường dẫn (Slug)</Label>
+            <Input
+              id="slug"
+              value={slug}
+              onChange={(e) => handleSlugChange(e.target.value)}
+              placeholder="do-dien-tu"
             />
           </div>
           <div className="space-y-2">

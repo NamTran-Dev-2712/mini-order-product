@@ -48,7 +48,7 @@ public class Category
         this.Name = request.Name;
         this.Description = request.Description ?? this.Description;
         this.IsActive = request.IsActive ?? this.IsActive;
-        this.Slug = _slugService.GenerateSlug(request.Name.Trim());
+        this.Slug = request.Slug ?? _slugService.GenerateSlug(request.Name.Trim());
         this.ParentId = request.ParentId;
         this.UpdateAt = DateTime.UtcNow;
     }

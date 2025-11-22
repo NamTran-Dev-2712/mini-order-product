@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import type { Product } from "~/types/entities/product.types";
+import type { ProductResponse } from "~/services/product/dto/get-product.response";
 import {
   Package,
   AlertTriangle,
@@ -16,12 +16,16 @@ import {
   EllipsisVertical,
   Calendar,
 } from "lucide-react";
-import { formatCurrency, formatDate } from "~/common/helpers/format.helper";
+import {
+  formatCurrency,
+  formatDate,
+  formatImageUrl,
+} from "~/common/helpers/format.helper";
 
 interface ProductCardMobileProps {
-  product: Product;
-  onEdit: (product: Product) => void;
-  onDelete: (product: Product) => void;
+  product: ProductResponse;
+  onEdit: (product: ProductResponse) => void;
+  onDelete: (product: ProductResponse) => void;
   isLoading?: boolean;
 }
 
@@ -65,7 +69,7 @@ const ProductCardMobile = ({
           <div className="h-16 w-16 rounded-md bg-muted overflow-hidden shrink-0">
             {product.image ? (
               <img
-                src={product.image}
+                src={formatImageUrl(product.image)}
                 alt={product.name}
                 className="h-full w-full object-cover"
                 onError={(e) => {
@@ -144,11 +148,11 @@ const ProductCardMobile = ({
         </div>
 
         {/* Category */}
-        {product.category && (
+        {product.categoryName && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Danh mục:</span>
             <Badge variant="outline" className="text-xs">
-              {product.category.name}
+              {product.categoryName}
             </Badge>
           </div>
         )}
@@ -174,13 +178,6 @@ const ProductCardMobile = ({
             )}
           </div>
         </div>
-
-        {/* Description */}
-        {product.description && (
-          <div className="text-sm text-muted-foreground">
-            <p className="line-clamp-2">{product.description}</p>
-          </div>
-        )}
 
         {/* Created Date */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">

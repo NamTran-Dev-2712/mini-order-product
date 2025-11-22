@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import type { Product } from "~/types/entities/product.types";
+import type { ProductResponse } from "~/services/product/dto/get-product.response";
 import {
   Trash2,
   SquarePen,
@@ -14,12 +14,16 @@ import {
   Package,
   AlertTriangle,
 } from "lucide-react";
-import { formatCurrency, formatDate } from "~/common/helpers/format.helper";
+import {
+  formatCurrency,
+  formatDate,
+  formatImageUrl,
+} from "~/common/helpers/format.helper";
 
 interface ProductListItemProps {
-  product: Product;
-  onEdit: (product: Product) => void;
-  onDelete: (product: Product) => void;
+  product: ProductResponse;
+  onEdit: (product: ProductResponse) => void;
+  onDelete: (product: ProductResponse) => void;
   isLoading?: boolean;
 }
 
@@ -63,7 +67,7 @@ const ProductListItem = ({
           <div className="h-12 w-12 rounded-md bg-muted overflow-hidden">
             {product.image ? (
               <img
-                src={product.image}
+                src={formatImageUrl(product.image)}
                 alt={product.name}
                 className="h-full w-full object-cover"
                 onError={(e) => {
@@ -88,9 +92,9 @@ const ProductListItem = ({
       {/* Category */}
       <td className="p-2 align-middle">
         <div className="text-sm">
-          {product.category ? (
+          {product.categoryName ? (
             <Badge variant="outline" className="text-xs">
-              {product.category.name}
+              {product.categoryName}
             </Badge>
           ) : (
             <span className="text-muted-foreground/50 text-sm">—</span>

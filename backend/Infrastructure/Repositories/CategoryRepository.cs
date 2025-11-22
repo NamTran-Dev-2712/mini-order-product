@@ -68,4 +68,9 @@ public class CategoryRepository : ICategoryRepository
     {
         return await _context.Categories.AnyAsync(x => x.ParentId == id);
     }
+
+    public async Task<Category?> GetBySlugAsync(string slug)
+    {
+        return await _context.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug);
+    }
 }

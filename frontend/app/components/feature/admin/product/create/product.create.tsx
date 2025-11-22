@@ -50,9 +50,11 @@ import {
 import { useCategories } from "~/hooks/react-query/use-category-query";
 import { categoryService } from "~/services/category/category.service";
 import { productService } from "~/services/product/product.service";
-import type { CreateProductRequest } from "~/services/product/dto/create-product.request";
 import type { ApiResponseError } from "~/types/global/api.response";
 import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import { generateSlug } from "~/common/helpers/generate-slug.helper";
+import { PRODUCT_QUERY_KEY } from "~/hooks/react-query/use-product-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 const ProductCreate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,7 +68,9 @@ const ProductCreate = () => {
   );
   const [childCategories, setChildCategories] = useState<Category[]>([]);
   const [isLoadingChildren, setIsLoadingChildren] = useState(false);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Fetch parent categories
   const { data: parentCategoriesData, isLoading: isLoadingParents } =
@@ -91,26 +95,24 @@ const ProductCreate = () => {
     },
   });
 
-  // Generate slug from name
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .trim();
-  };
-
   // Handle name change to auto-generate slug
   const handleNameChange = (value: string) => {
     form.setValue("name", value);
-    if (
-      !form.getValues("slug") ||
-      form.getValues("slug") === generateSlug(form.getValues("name"))
-    ) {
+
+    // Only auto-generate slug if user hasn't manually edited it
+    if (!isSlugManuallyEdited) {
       form.setValue("slug", generateSlug(value));
+    }
+  };
+
+  // Handle slug change to track manual editing
+  const handleSlugChange = (value: string) => {
+    form.setValue("slug", value);
+    // If user clears the slug field, reset the manual edit flag
+    if (!value.trim()) {
+      setIsSlugManuallyEdited(false);
+    } else {
+      setIsSlugManuallyEdited(true);
     }
   };
 
@@ -243,6 +245,10 @@ const ProductCreate = () => {
 
         // Navigate back to product list
         navigate("/admin/products");
+        queryClient.invalidateQueries({
+          queryKey: [PRODUCT_QUERY_KEY],
+          exact: false,
+        });
       } else {
         const errMess = getFirstErrorMessage(response as ApiResponseError);
         toast.error(errMess || response.message || "Tạo sản phẩm thất bại");
@@ -345,10 +351,15 @@ const ProductCreate = () => {
                         <FormItem>
                           <FormLabel>Slug *</FormLabel>
                           <FormControl>
-                            <Input placeholder="ten-san-pham" {...field} />
+                            <Input
+                              placeholder="ten-san-pham"
+                              {...field}
+                              onChange={(e) => handleSlugChange(e.target.value)}
+                            />
                           </FormControl>
                           <FormDescription>
-                            URL thân thiện cho SEO (tự động tạo từ tên)
+                            URL thân thiện cho SEO (tự động tạo từ tên, có thể
+                            chỉnh sửa)
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -721,7 +732,10 @@ const ProductCreate = () => {
             <Button
               type="button"
               variant="outline"
-              onClick={() => form.reset()}
+              onClick={() => {
+                form.reset();
+                setIsSlugManuallyEdited(false);
+              }}
               disabled={isSubmitting}
             >
               <X className="mr-2 h-4 w-4" />

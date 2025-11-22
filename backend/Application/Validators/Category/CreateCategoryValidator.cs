@@ -16,6 +16,14 @@ public class CreateCategoryValidator : AbstractValidator<CreateCategoryRequest>
                 return category == null;
             }).WithMessage("Category already exists");
 
+        RuleFor(x => x.Slug)
+            .MustAsync(async (slug, cancellation) =>
+            {
+                if (string.IsNullOrWhiteSpace(slug)) return true;
+                var category = await _uow.Categories.GetBySlugAsync(slug.Trim());
+                return category == null;
+            }).WithMessage("Slug already exists");
+
         RuleFor(x => x.Description)
             .MaximumLength(500)
             .When(x => !string.IsNullOrWhiteSpace(x.Description));

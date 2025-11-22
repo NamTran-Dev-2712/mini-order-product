@@ -14,6 +14,8 @@ import type { Category } from "~/types/entities/product.types";
 import { useEffect, useMemo, useState } from "react";
 import debounce from "lodash/debounce";
 import { useNavigate } from "react-router";
+import { useCategories } from "~/hooks/react-query/use-category-query";
+import type { CategoryResponse } from "~/services/category/dto/get-category.response";
 
 interface ProductFilterProps {
   filters: ProductFilters;
@@ -26,8 +28,6 @@ const ProductFilter = ({
   onFiltersChange,
   isLoading = false,
 }: ProductFilterProps) => {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
   const [localSearch, setLocalSearch] = useState(filters.search);
   const [localMinPrice, setLocalMinPrice] = useState(
     filters.minPrice?.toString() || "",
@@ -36,6 +36,15 @@ const ProductFilter = ({
     filters.maxPrice?.toString() || "",
   );
   const navigate = useNavigate();
+
+  // Fetch parent categories for filter
+  const { data: categoriesData, isLoading: isCategoriesLoading } =
+    useCategories({
+      search: "",
+      isActive: true,
+      isParent: true,
+      parentId: undefined,
+    });
 
   const debouncedSearch = useMemo(
     () =>
@@ -67,48 +76,6 @@ const ProductFilter = ({
       debouncedPriceFilter.cancel();
     };
   }, [debouncedSearch, debouncedPriceFilter]);
-
-  // Mock categories data (since we don't have API yet)
-  const fetchCategories = async () => {
-    setIsCategoriesLoading(true);
-    // Mock data for categories
-    const mockCategories: Category[] = [
-      {
-        id: 1,
-        name: "Điện thoại",
-        slug: "dien-thoai",
-        isActive: true,
-        createAt: new Date(),
-      },
-      {
-        id: 2,
-        name: "Laptop",
-        slug: "laptop",
-        isActive: true,
-        createAt: new Date(),
-      },
-      {
-        id: 3,
-        name: "Phụ kiện",
-        slug: "phu-kien",
-        isActive: true,
-        createAt: new Date(),
-      },
-      {
-        id: 4,
-        name: "Đồng hồ",
-        slug: "dong-ho",
-        isActive: false,
-        createAt: new Date(),
-      },
-    ];
-    setCategories(mockCategories);
-    setIsCategoriesLoading(false);
-  };
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -164,7 +131,9 @@ const ProductFilter = ({
 
   const getCategoryLabel = () => {
     if (!filters.categoryId) return "Tất cả danh mục";
-    const category = categories.find((cat) => cat.id === filters.categoryId);
+    const category = categoriesData?.categories?.find(
+      (cat: CategoryResponse) => cat.id === filters.categoryId,
+    );
     return category ? category.name : "Tất cả danh mục";
   };
 
@@ -236,14 +205,16 @@ const ProductFilter = ({
                 Tất cả danh mục
               </DropdownMenuItem>
               {!isCategoriesLoading &&
-                categories.map((category) => (
-                  <DropdownMenuItem
-                    key={category.id}
-                    onClick={() => handleCategoryChange(category.id)}
-                  >
-                    {category.name}
-                  </DropdownMenuItem>
-                ))}
+                categoriesData?.categories?.map(
+                  (category: CategoryResponse) => (
+                    <DropdownMenuItem
+                      key={category.id}
+                      onClick={() => handleCategoryChange(category.id)}
+                    >
+                      {category.name}
+                    </DropdownMenuItem>
+                  ),
+                )}
             </DropdownMenuContent>
           </DropdownMenu>
 

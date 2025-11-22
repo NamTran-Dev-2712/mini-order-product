@@ -18,6 +18,14 @@ public class ProductService : IProductService
     public async Task<int> CreateProductAsync(CreateProductRequest request)
     {
         var image = await _imageService.UploadImageAsync(request.Image);
+
+        // check category active
+        var category = await _uow.Categories.GetByIdAsync(request.CategoryId);
+        if (category == null || !category.IsActive)
+        {
+            throw new BadRequestException("Category is not active");
+        }
+
         var product = new Product
         {
             Name = request.Name,
@@ -98,7 +106,7 @@ public class ProductService : IProductService
             Name = x.Name,
             Slug = x.Slug,
             IsActive = x.IsActive,
-            CreatedAt = x.CreateAt,
+            CreateAt = x.CreateAt,
             Image = x.Image ?? "default.jpg",
             Price = x.Price,
             StockQuantity = x.StockQuantity,

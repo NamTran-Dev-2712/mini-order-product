@@ -137,6 +137,7 @@ const CategoryManagement = () => {
   ): Promise<boolean> => {
     const baseReq = {
       name: category.name || "",
+      slug: category.slug || "",
       description: category.description || "",
       parentId: category.parentId || undefined,
     };
@@ -171,11 +172,13 @@ const CategoryManagement = () => {
       return true;
     } else {
       const errMess = getFirstErrorMessage(res as ApiResponseError);
-      toast.error(
-        errMess || res.message || selectedCategory
-          ? "Cập nhật danh mục thất bại"
-          : "Tạo danh mục thất bại",
-      );
+
+      if (selectedCategory) {
+        toast.error(errMess || res.message || "Cập nhật danh mục thất bại");
+      } else {
+        toast.error(errMess || res.message || "Tạo danh mục thất bại");
+      }
+
       return false;
     }
   };

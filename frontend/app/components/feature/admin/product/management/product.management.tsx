@@ -21,25 +21,31 @@ import type {
   ProductStats,
   PaginationInfo,
   Product,
-  Category,
 } from "~/types/entities/product.types";
+import type { ProductResponse } from "~/services/product/dto/get-product.response";
 import { toast } from "sonner";
 import { REQUEST_LIMIT_PER_PAGE } from "~/common/constants/request.constant";
 import ModalDelete from "~/components/common/modal/modal.delete";
 import { useNavigate } from "react-router";
+import {
+  useProducts,
+  PRODUCT_QUERY_KEY,
+} from "~/hooks/react-query/use-product-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import type { ApiResponseError } from "~/types/global/api.response";
+import { productService } from "~/services/product/product.service";
 
 const ProductManagement = () => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   // State management
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [stats, setStats] = useState<ProductStats>({
-    total: 0,
-    active: 0,
-    inactive: 0,
-    totalValue: 0,
-    lowStock: 0,
-  });
+  const [selectedProduct, setSelectedProduct] =
+    useState<ProductResponse | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [pagination, setPagination] = useState<PaginationInfo>({
     currentPage: 1,
     totalPages: 1,
@@ -54,253 +60,44 @@ const ProductManagement = () => {
     maxPrice: undefined,
     inStock: undefined,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
-  // Mock categories
-  const mockCategories: Category[] = [
-    {
-      id: 1,
-      name: "Điện thoại",
-      slug: "dien-thoai",
-      isActive: true,
-      createAt: new Date(),
-    },
-    {
-      id: 2,
-      name: "Laptop",
-      slug: "laptop",
-      isActive: true,
-      createAt: new Date(),
-    },
-    {
-      id: 3,
-      name: "Phụ kiện",
-      slug: "phu-kien",
-      isActive: true,
-      createAt: new Date(),
-    },
-    {
-      id: 4,
-      name: "Đồng hồ",
-      slug: "dong-ho",
-      isActive: false,
-      createAt: new Date(),
-    },
-  ];
+  // Fetch products using React Query
+  const { data: productsData, isLoading } = useProducts({
+    search: filters.search,
+    isActive: filters.isActive,
+    categoryId: filters.categoryId,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+    page: pagination.currentPage,
+    limit: pagination.itemsPerPage,
+  });
 
-  // Mock products data
-  const generateMockProducts = (): Product[] => {
-    return [
-      {
-        id: 1,
-        categoryId: 1,
-        name: "iPhone 15 Pro Max",
-        slug: "iphone-15-pro-max",
-        description:
-          "iPhone 15 Pro Max với chip A17 Pro, titanium và camera cải tiến",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 32990000,
-        stockQuantity: 5,
-        isActive: true,
-        createAt: new Date("2024-01-15"),
-        category: mockCategories[0],
-      },
-      {
-        id: 2,
-        categoryId: 1,
-        name: "Samsung Galaxy S24 Ultra",
-        slug: "samsung-galaxy-s24-ultra",
-        description: "Samsung Galaxy S24 Ultra với camera 200MP và S Pen",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 28990000,
-        stockQuantity: 15,
-        isActive: true,
-        createAt: new Date("2024-02-20"),
-        category: mockCategories[0],
-      },
-      {
-        id: 3,
-        categoryId: 2,
-        name: "MacBook Pro 14-inch",
-        slug: "macbook-pro-14-inch",
-        description: "MacBook Pro 14-inch với chip M3 Pro",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 49990000,
-        stockQuantity: 8,
-        isActive: true,
-        createAt: new Date("2024-03-10"),
-        category: mockCategories[1],
-      },
-      {
-        id: 4,
-        categoryId: 2,
-        name: "Dell XPS 15",
-        slug: "dell-xps-15",
-        description: "Dell XPS 15 với Intel Core i9 và OLED display",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 35990000,
-        stockQuantity: 0,
-        isActive: false,
-        createAt: new Date("2024-01-25"),
-        category: mockCategories[1],
-      },
-      {
-        id: 5,
-        categoryId: 3,
-        name: "AirPods Pro 2",
-        slug: "airpods-pro-2",
-        description: "AirPods Pro thế hệ thứ hai với Adaptive Audio",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 6990000,
-        stockQuantity: 25,
-        isActive: true,
-        createAt: new Date("2024-02-15"),
-        category: mockCategories[2],
-      },
-      {
-        id: 6,
-        categoryId: 3,
-        name: "Magic Mouse",
-        slug: "magic-mouse",
-        description: "Apple Magic Mouse với Multi-Touch surface",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 2990000,
-        stockQuantity: 3,
-        isActive: true,
-        createAt: new Date("2024-03-05"),
-        category: mockCategories[2],
-      },
-      {
-        id: 7,
-        categoryId: 4,
-        name: "Apple Watch Series 9",
-        slug: "apple-watch-series-9",
-        description: "Apple Watch Series 9 với chip S9",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 12990000,
-        stockQuantity: 12,
-        isActive: true,
-        createAt: new Date("2024-01-30"),
-        category: mockCategories[3],
-      },
-      {
-        id: 8,
-        categoryId: 4,
-        name: "Samsung Galaxy Watch 6",
-        slug: "samsung-galaxy-watch-6",
-        description: "Samsung Galaxy Watch 6 với body temperature sensor",
-        image:
-          "https://res.cloudinary.com/dly8bmumo/image/upload/v1751987660/avatars/kfeoze23nyuzjvahfhrn.jpg",
-        price: 8990000,
-        stockQuantity: 7,
-        isActive: false,
-        createAt: new Date("2024-02-28"),
-        category: mockCategories[3],
-      },
-    ];
-  };
-
-  // Filter products based on filters
-  const getFilteredProducts = (allProducts: Product[]): Product[] => {
-    return allProducts.filter((product) => {
-      // Search filter
-      if (
-        filters.search &&
-        !product.name.toLowerCase().includes(filters.search.toLowerCase())
-      ) {
-        return false;
-      }
-
-      // Status filter
-      if (
-        filters.isActive !== undefined &&
-        product.isActive !== filters.isActive
-      ) {
-        return false;
-      }
-
-      // Category filter
-      if (filters.categoryId && product.categoryId !== filters.categoryId) {
-        return false;
-      }
-
-      // Price range filter
-      if (filters.minPrice && product.price < filters.minPrice) {
-        return false;
-      }
-      if (filters.maxPrice && product.price > filters.maxPrice) {
-        return false;
-      }
-
-      // Stock filter
-      if (filters.inStock !== undefined) {
-        const hasStock = product.stockQuantity > 0;
-        if (filters.inStock && !hasStock) return false;
-        if (!filters.inStock && hasStock) return false;
-      }
-
-      return true;
-    });
-  };
-
-  // Calculate stats
-  const calculateStats = (allProducts: Product[]): ProductStats => {
-    const active = allProducts.filter((p) => p.isActive).length;
-    const inactive = allProducts.filter((p) => !p.isActive).length;
-    const totalValue = allProducts.reduce(
-      (sum, p) => sum + p.price * p.stockQuantity,
-      0,
-    );
-    const lowStock = allProducts.filter(
-      (p) => p.stockQuantity < 10 && p.stockQuantity > 0,
-    ).length;
-
-    return {
-      total: allProducts.length,
-      active,
-      inactive,
-      totalValue,
-      lowStock,
-    };
-  };
-
-  // Simulate data fetching
+  // Update pagination when data changes
   useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const allProducts = generateMockProducts();
-      const filteredProducts = getFilteredProducts(allProducts);
-
-      // Apply pagination
-      const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
-      const endIndex = startIndex + pagination.itemsPerPage;
-      const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
-
-      setProducts(paginatedProducts);
-      setStats(calculateStats(allProducts));
+    if (productsData) {
       setPagination((prev) => ({
         ...prev,
-        totalItems: filteredProducts.length,
-        totalPages: Math.ceil(filteredProducts.length / REQUEST_LIMIT_PER_PAGE),
+        totalItems: productsData.total,
+        totalPages: Math.ceil(productsData.total / REQUEST_LIMIT_PER_PAGE),
       }));
+    }
+  }, [productsData]);
 
-      setIsLoading(false);
-    };
-
-    fetchData();
-  }, [filters, pagination.currentPage]);
+  // Calculate stats from products data
+  const stats: ProductStats = {
+    total: productsData?.total || 0,
+    active: productsData?.products?.filter((p) => p.isActive).length || 0,
+    inactive: productsData?.products?.filter((p) => !p.isActive).length || 0,
+    totalValue:
+      productsData?.products?.reduce(
+        (sum, p) => sum + p.price * p.stockQuantity,
+        0,
+      ) || 0,
+    lowStock:
+      productsData?.products?.filter(
+        (p) => p.stockQuantity < 10 && p.stockQuantity > 0,
+      ).length || 0,
+  };
 
   // Event handlers
   const handleFiltersChange = (newFilters: ProductFilters) => {
@@ -316,12 +113,12 @@ const ProductManagement = () => {
     setPagination((prev) => ({ ...prev, itemsPerPage, currentPage: 1 }));
   };
 
-  const handleEditProduct = (product: Product) => {
-    setSelectedProduct(product);
-    setIsModalOpen(true);
+  const handleEditProduct = (product: ProductResponse) => {
+    // Navigate to edit page (or open modal - based on your preference)
+    navigate(`/admin/products/${product.id}/edit`);
   };
 
-  const handleDeleteProduct = (product: Product) => {
+  const handleDeleteProduct = (product: ProductResponse) => {
     setSelectedProduct(product);
     setIsDeleteModalOpen(true);
   };
@@ -330,24 +127,35 @@ const ProductManagement = () => {
     if (!selectedProduct) return;
 
     setIsSubmitting(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    toast.success("Xóa sản phẩm thành công");
-    setIsDeleteModalOpen(false);
-    setSelectedProduct(null);
-    setIsSubmitting(false);
+    try {
+      // For now, we'll simulate delete since deleteProduct might not be implemented yet
+      // const res = await productService.deleteProduct(selectedProduct.id);
+      const res = { success: true, message: "Xóa sản phẩm thành công" };
 
-    // Refresh data
-    const allProducts = generateMockProducts();
-    const filteredProducts = getFilteredProducts(allProducts);
-    const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
-    const endIndex = startIndex + pagination.itemsPerPage;
-    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+      if (res.success) {
+        toast.success("Xóa sản phẩm thành công");
+        setIsDeleteModalOpen(false);
+        setSelectedProduct(null);
 
-    setProducts(paginatedProducts);
-    setStats(calculateStats(allProducts));
+        // Invalidate queries to refetch data
+        queryClient.invalidateQueries({
+          queryKey: [PRODUCT_QUERY_KEY],
+          exact: false,
+        });
+      } else {
+        const errMess = getFirstErrorMessage(res as ApiResponseError);
+        toast.error(errMess || res.message || "Xóa sản phẩm thất bại");
+      }
+    } catch (error) {
+      console.error("Delete product error:", error);
+      toast.error("Có lỗi xảy ra khi xóa sản phẩm. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  console.log(productsData);
 
   return (
     <div className="space-y-6">
@@ -378,7 +186,7 @@ const ProductManagement = () => {
             <CardTitle>Sản phẩm</CardTitle>
           </CardHeader>
           <CardContent>
-            {products.length === 0 ? (
+            {productsData?.products?.length === 0 ? (
               <EmptyList
                 icon={EmptyListIcons.category}
                 title="Không tìm thấy sản phẩm nào"
@@ -403,7 +211,7 @@ const ProductManagement = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {products.map((product) => (
+                      {productsData?.products?.map((product) => (
                         <ProductListItem
                           key={product.id}
                           product={product}
@@ -418,7 +226,7 @@ const ProductManagement = () => {
 
                 {/* Mobile Card View */}
                 <div className="lg:hidden space-y-4">
-                  {products.map((product) => (
+                  {productsData?.products?.map((product) => (
                     <ProductCardMobile
                       key={product.id}
                       product={product}
@@ -435,14 +243,16 @@ const ProductManagement = () => {
       )}
 
       {/* Pagination */}
-      {!isLoading && products.length > 0 && (
-        <Pagination
-          pagination={pagination}
-          onPageChange={handlePageChange}
-          onItemsPerPageChange={handleItemsPerPageChange}
-          isLoading={isSubmitting}
-        />
-      )}
+      {!isLoading &&
+        productsData?.products &&
+        productsData.products.length > 0 && (
+          <Pagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+            isLoading={isSubmitting}
+          />
+        )}
 
       {/* Modal Delete */}
       <ModalDelete

@@ -6,11 +6,11 @@ export interface ProductResponse {
   stockQuantity: number;
   image: string;
   isActive: boolean;
-  createAt: string;
+  createAt: Date;
   categoryName: string;
 }
 
 export interface GetProductResponse {
-  data: ProductResponse[];
+  products: ProductResponse[];
   total: number;
 }

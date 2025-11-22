@@ -17,7 +17,7 @@ public class CategoryService : ICategoryService
         {
             Name = request.Name.Trim(),
             Description = request.Description != null ? request.Description.Trim() : null,
-            Slug = _slugService.GenerateSlug(request.Name.Trim()),
+            Slug = request.Slug != null ? request.Slug.Trim() : _slugService.GenerateSlug(request.Name.Trim()),
             ParentId = request.ParentId
         };
 
