@@ -537,3 +537,6 @@ obj/
 Uploads
 Uploads/*
 !.gitignore
+appsettings.Production.json
+appsettings.Development.json
+appsettings.Staging.json

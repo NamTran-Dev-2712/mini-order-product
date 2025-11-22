@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/bin
+**/obj
+.vscode
+Dockerfile
+Dockerfile.*
+**/*.user
+**/*.suo
+**/*.vspscc
+**/*.vssscc
