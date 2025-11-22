@@ -48,4 +48,11 @@ public class ProductController : BaseController
         var response = await _productService.GetProductsAsync(request);
         return Success(response);
     }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetProductDetail(int id)
+    {
+        var response = await _productService.GetProductDetailAsync(id);
+        return Success(response);
+    }
 }

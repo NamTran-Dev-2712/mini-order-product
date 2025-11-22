@@ -42,6 +42,32 @@ public class ProductService : IProductService
         return product.Id;
     }
 
+    public async Task<GetProductDetailResponse> GetProductDetailAsync(int id)
+    {
+        var product = await _uow.Products.GetByIdAsync(id);
+        if (product == null)
+        {
+            throw new NotFoundException("Product not found");
+        }
+
+        var ParentCategoryId = await _uow.Categories.GetByIdAsync(product.CategoryId);
+
+        return new GetProductDetailResponse
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Slug = product.Slug,
+            Image = product.Image,
+            Price = product.Price,
+            StockQuantity = product.StockQuantity,
+            IsActive = product.IsActive,
+            CategoryId = product.CategoryId,
+            ParentCategoryId = ParentCategoryId?.ParentId ?? 0
+        };
+    }
+
+
     public async Task<GetProductResponse> GetProductsAsync(GetProductRequest request)
     {
         var query = _uow.Products.GetQueryable().Where(x => x.IsDeleted == false);
