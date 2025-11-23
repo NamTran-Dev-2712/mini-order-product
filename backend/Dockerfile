@@ -10,19 +10,24 @@ COPY *.csproj ./
 # Restore các dependencies
 RUN dotnet restore
 
+# CÀI ĐẶT dotnet-ef tool
+RUN dotnet tool install --global dotnet-ef --version 8.0.0
+
+# Thêm dotnet tools vào PATH
+ENV PATH="$PATH:/root/.dotnet/tools"
+
 # Copy toàn bộ source code
 COPY . .
 
 # Build ứng dụng
 RUN dotnet publish -c Release -o /app
 
-# Thiết lập môi trường là Production
-ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ASPNETCORE_URLS=http://+:5000
-ENV ASPNETCORE_HTTPS_PORT=
+# Copy entrypoint script
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
 # Expose port
 EXPOSE 5000
 
 # Chạy ứng dụng
-ENTRYPOINT ["dotnet", "backend.dll", "--urls", "http://0.0.0.0:5000"]
+ENTRYPOINT ["./entrypoint.sh"]
