@@ -1,10 +1,10 @@
-# sử dụng dotnet version 8
-FROM mcr.microsoft.com/dotnet/sdk:8.0
+# ========== STAGE 1: Build ==========
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 
 # Thiết lập thư mục làm việc
 WORKDIR /app
 
-# Copy file project
+# Copy file project (để tận dụng Docker cache)
 COPY *.csproj ./
 
 # Restore các dependencies
@@ -22,12 +22,31 @@ COPY . .
 # Build ứng dụng
 RUN dotnet publish -c Release -o /app
 
-# Copy entrypoint script
+# ========== STAGE 2: Runtime ==========
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+
+# Tạo group và user không phải root
+RUN addgroup --system --gid 1001 appgroup && \
+    adduser --system --uid 1001 --ingroup appgroup appuser
+
+# Thiết lập thư mục làm việc
+WORKDIR /app
+
+# Sao chép file đã build từ stage build
+COPY --from=build /app .
+
+# Sao chép entrypoint script
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
+
+# Thay đổi ownership của các file cho user appuser
+RUN chown -R appuser:appgroup /app
+
+# Chuyển sang user không phải root
+USER appuser
 
 # Expose port
 EXPOSE 5000
 
-# Chạy ứng dụng
-ENTRYPOINT ["./entrypoint.sh"]
+# Chạy entrypoint script
+ENTRYPOINT ["dotnet", "backend.dll", "--urls", "http://0.0.0.0:5000"]

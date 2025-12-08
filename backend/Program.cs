@@ -42,6 +42,9 @@ if (!Directory.Exists(uploadsPath))
     Directory.CreateDirectory(uploadsPath);
 }
 
+// health check
+app.MapGet("/health", () => Results.Ok(new { status = "running" }));
+
 // config static files
 var staticFileSettings = builder.Configuration.GetSection("StaticFileSettings").Get<StaticFileSettings>();
 app.UseStaticFiles(new StaticFileOptions

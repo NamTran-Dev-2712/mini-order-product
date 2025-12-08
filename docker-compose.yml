@@ -19,6 +19,20 @@ services:
     networks:
       - app-network
 
+  # Backend migration service (chỉ chạy migration)
+  backend-migration:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.migration
+    container_name: my_backend_migration
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
   # Backend service
   backend:
     build:
@@ -35,7 +49,9 @@ services:
       - "${PORT_BACKEND}:5000"
     depends_on:
       db:
-        condition: service_healthy
+       condition: service_healthy
+      backend-migration:
+        condition: service_completed_successfully
     # extra_hosts:
     #   - "host.docker.internal:host-gateway"
     deploy:
@@ -46,11 +62,11 @@ services:
           memory: 256M
     networks:
       - app-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${PORT_BACKEND}/api/product"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+    # healthcheck:
+    #   test: ["CMD-SHELL", "curl", "-f", "http://localhost:${PORT_BACKEND}/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
 
   # Frontend service
   frontend:
@@ -66,7 +82,7 @@ services:
       - NODE_ENV=production
     depends_on:
       backend:
-        condition: service_healthy
+        condition: service_started
     ports:
       - "${PORT_FRONTEND}:3000"
     deploy:
@@ -78,7 +94,7 @@ services:
     networks:
       - app-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${PORT_FRONTEND}"]
+      test: ["CMD-SHELL", "curl", "-f", "http://localhost:${PORT_FRONTEND}"]
       interval: 30s
       timeout: 10s
       retries: 3

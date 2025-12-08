@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS migration
+
+WORKDIR /app
+
+COPY . .
+
+# Install EF tool (NOT global!)
+RUN dotnet tool install dotnet-ef --version 8.0.0 --tool-path /tools
+ENV PATH="/tools:${PATH}"
+
+ENTRYPOINT ["dotnet-ef", "database", "update"]

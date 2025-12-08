@@ -9,7 +9,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import SocialLogin from "../social-login";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -30,6 +30,7 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState<string>("");
   const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
 
   const {
     register,
@@ -94,6 +95,7 @@ const Register = () => {
         toast.success("Đăng ký thành công!");
         reset();
         setSubmitted(false);
+        navigate("/login");
       } else {
         const errMess = getFirstErrorMessage(response as ApiResponseError);
         setServerError(errMess || "Có lỗi xảy ra khi đăng ký");

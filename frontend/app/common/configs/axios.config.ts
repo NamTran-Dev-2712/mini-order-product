@@ -23,6 +23,7 @@ api.interceptors.response.use(
       success: false,
       message:
         (error.response?.data as any)?.message ||
+        (error.response?.data as any)?.Message ||
         error.message ||
         "Something went wrong",
       data: null,
