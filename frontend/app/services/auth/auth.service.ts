@@ -82,4 +82,20 @@ export const authSerivce = {
       };
     }
   },
+
+  refreshToken: async (): Promise<ApiResponse<null>> => {
+    try {
+      const res = await api.post<ApiResponse<null>>("/auth/refresh-token");
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
 };

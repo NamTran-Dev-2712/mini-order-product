@@ -100,6 +100,8 @@ public class AuthController : BaseController
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken()
     {
+        Console.WriteLine("Refresh token called");
+
         // Get refresh token from cookie
         var refreshToken = Request.Cookies["refresh_token"];
 
@@ -140,6 +142,8 @@ public class AuthController : BaseController
 
         // Set new tokens in cookies
         _cookieService.SetAuthCookie(Response, newAccessToken, newRefreshToken);
+
+        Console.WriteLine("Tokens refreshed successfully");
 
         return Success("Tokens refreshed successfully");
     }

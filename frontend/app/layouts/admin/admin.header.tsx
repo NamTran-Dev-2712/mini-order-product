@@ -23,6 +23,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import useAuth from "~/store/auth/auth.hook";
+import { authSerivce } from "~/services/auth/auth.service";
 
 interface AdminHeaderProps {
   onSidebarToggle: () => void;
@@ -63,6 +64,12 @@ const AdminHeader = ({
   };
 
   const pageTitle = getBreadcrumb();
+
+  const handleLogout = async () => {
+    await authSerivce.logout();
+    // Reload page to reset state
+    window.location.reload();
+  }
 
   return (
     <header className="sticky top-0 z-30 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -198,7 +205,7 @@ const AdminHeader = ({
                 <span>Cài đặt</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Đăng xuất</span>
               </DropdownMenuItem>
