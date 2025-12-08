@@ -97,6 +97,53 @@ public class AuthController : BaseController
         return Success(response, "Profile success");
     }
 
+    [HttpPost("refresh-token")]
+    public async Task<IActionResult> RefreshToken()
+    {
+        // Get refresh token from cookie
+        var refreshToken = Request.Cookies["refresh_token"];
+
+        if (string.IsNullOrEmpty(refreshToken))
+            return Unauthorized("Refresh token not found");
+
+        // Validate refresh token
+        var principal = _jwtService.ValidateToken(refreshToken);
+
+        if (principal == null)
+            return Unauthorized("Invalid refresh token");
+
+        // Extract claims from the validated token
+        var userId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var email = principal.FindFirst(ClaimTypes.Email)?.Value;
+        var fullName = principal.FindFirst(ClaimTypes.Name)?.Value;
+        var role = principal.FindFirst(ClaimTypes.Role)?.Value;
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized("Invalid token claims");
+
+        // Verify user still exists
+        var user = await _authService.GetUserIdAsync(int.Parse(userId));
+        if (user == null)
+            return Unauthorized("User not found");
+
+        // Generate new tokens with fresh claims
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, fullName ?? user.FullName),
+            new Claim(ClaimTypes.Email, email ?? user.Email),
+            new Claim(ClaimTypes.NameIdentifier, userId),
+            new Claim(ClaimTypes.Role, role ?? user.Role.ToString())
+        };
+
+        var newAccessToken = _jwtService.GenerateAccessToken(claims);
+        var newRefreshToken = _jwtService.GenerateRefreshToken(claims);
+
+        // Set new tokens in cookies
+        _cookieService.SetAuthCookie(Response, newAccessToken, newRefreshToken);
+
+        return Success("Tokens refreshed successfully");
+    }
+
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {

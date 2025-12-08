@@ -303,7 +303,7 @@ const ProductUpdate = () => {
         toast.success("Cập nhật sản phẩm thành công!");
 
         // Invalidate queries to refresh data
-        queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: [PRODUCT_QUERY_KEY],
           exact: false,
         });
@@ -333,7 +333,7 @@ const ProductUpdate = () => {
         toast.success("Xóa sản phẩm thành công!");
 
         // Invalidate queries to refresh data
-        queryClient.invalidateQueries({
+        await queryClient.invalidateQueries({
           queryKey: [PRODUCT_QUERY_KEY],
           exact: false,
         });

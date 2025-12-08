@@ -243,12 +243,14 @@ const ProductCreate = () => {
         setSelectedParentId(undefined);
         setChildCategories([]);
 
-        // Navigate back to product list
-        navigate("/admin/products");
-        queryClient.invalidateQueries({
+        // Invalidate queries first to trigger refetch
+        await queryClient.invalidateQueries({
           queryKey: [PRODUCT_QUERY_KEY],
           exact: false,
         });
+
+        // Navigate back to product list
+        navigate("/admin/products");
       } else {
         const errMess = getFirstErrorMessage(response as ApiResponseError);
         toast.error(errMess || response.message || "Tạo sản phẩm thất bại");
