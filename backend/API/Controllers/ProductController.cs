@@ -56,6 +56,13 @@ public class ProductController : BaseController
         return Success(response);
     }
 
+    [HttpGet("slug/{slug}")]
+    public async Task<IActionResult> GetProductDetailBySlug(string slug)
+    {
+        var response = await _productService.GetProductDetailBySlugAsync(slug);
+        return Success(response);
+    }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateProduct(int id, [FromForm] UpdateProductRequest request, [FromServices] IValidator<UpdateProductRequest> validator)
     {

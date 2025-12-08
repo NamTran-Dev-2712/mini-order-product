@@ -72,6 +72,24 @@ export const productService = {
     }
   },
 
+  getProductBySlug: async (slug: string) => {
+    try {
+      const res = await api.get<ApiResponse<GetProductDetailResponse>>(
+        `/product/slug/${slug}`,
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
+
   updateProduct: async (data: UpdateProductRequest | FormData) => {
     try {
       const res = await api.put<ApiResponse<number | null>>(

@@ -22,7 +22,7 @@ export default [
         // product routes
         ...prefix("products", [
           index("./routes/product/product.list.tsx"),
-          // route(":id", "./routes/public/product/product.detail.tsx"),
+          route(":slug", "./routes/product/product.detail.tsx"),
         ]),
       ]),
     ]),

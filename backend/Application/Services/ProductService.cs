@@ -74,6 +74,31 @@ public class ProductService : IProductService
         };
     }
 
+    public async Task<GetProductDetailResponse> GetProductDetailBySlugAsync(string slug)
+    {
+        var product = await _uow.Products.GetBySlugAsync(slug);
+        if (product == null)
+        {
+            throw new NotFoundException("Product not found");
+        }
+
+        var ParentCategoryId = await _uow.Categories.GetByIdAsync(product.CategoryId);
+
+        return new GetProductDetailResponse
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Slug = product.Slug,
+            Image = product.Image,
+            Price = product.Price,
+            StockQuantity = product.StockQuantity,
+            IsActive = product.IsActive,
+            CategoryId = product.CategoryId,
+            ParentCategoryId = ParentCategoryId?.ParentId ?? 0
+        };
+    }
+
 
     public async Task<GetProductResponse> GetProductsAsync(GetProductRequest request)
     {
