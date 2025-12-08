@@ -44,7 +44,7 @@ api.interceptors.response.use(
     // Check if error is 401 (Unauthorized) and token might be expired
     if (error.response?.status === 401 && !originalRequest._retry) {
       console.log("[api.client] Received 401, attempting token refresh...");
-      
+
       // Prevent refresh token endpoint from triggering refresh
       if (originalRequest.url?.includes("/auth/refresh-token")) {
         const apiError: ApiResponseError = {
@@ -75,7 +75,7 @@ api.interceptors.response.use(
       try {
         // Call refresh token API
         await api.post("/auth/refresh-token");
-        
+
         console.log("[api.client] Token refreshed successfully");
 
         // Token refreshed successfully, process queued requests

@@ -18,6 +18,12 @@ export default [
         route("contact", "./routes/public/contact.tsx"),
         route("blog", "./routes/public/blog/blog.tsx"),
         route("blog/:id", "./routes/public/blog/blog.$id.tsx"),
+
+        // product routes
+        ...prefix("products", [
+          index("./routes/product/product.list.tsx"),
+          // route(":id", "./routes/public/product/product.detail.tsx"),
+        ]),
       ]),
     ]),
 

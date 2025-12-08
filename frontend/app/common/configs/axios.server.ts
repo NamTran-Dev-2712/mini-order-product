@@ -81,16 +81,21 @@ apiServer.interceptors.response.use(
 
       try {
         // Get cookie from original request headers
-        const cookieHeader = originalRequest.headers?.cookie || originalRequest.headers?.Cookie;
-        
+        const cookieHeader =
+          originalRequest.headers?.cookie || originalRequest.headers?.Cookie;
+
         console.log("[api.server] Attempting to refresh token...");
-        
+
         // Call refresh token API with cookie
-        const refreshResponse = await apiServer.post("/auth/refresh-token", {}, {
-          headers: {
-            cookie: cookieHeader,
+        const refreshResponse = await apiServer.post(
+          "/auth/refresh-token",
+          {},
+          {
+            headers: {
+              cookie: cookieHeader,
+            },
           },
-        });
+        );
 
         console.log("[api.server] Token refreshed successfully");
 
