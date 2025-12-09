@@ -46,5 +46,6 @@ public class User
     public DateTime? LastLogin { get; set; }
 
     // Navigation properties
+    public virtual ICollection<Cart>? Carts { get; set; }
     public virtual ICollection<Order>? Orders { get; set; }
 }
