@@ -181,7 +181,10 @@ public class CartService : ICartService
         {
             _uow.Carts.DeleteCartItem(cartItem);
             
-            // Recalculate cart totals
+            // Save delete changes first
+            await _uow.SaveChangesAsync();
+            
+            // Recalculate cart totals after deleting cart item
             await RecalculateCartTotalsAsync(cartItem.CartId);
 
             await _uow.SaveChangesAsync();

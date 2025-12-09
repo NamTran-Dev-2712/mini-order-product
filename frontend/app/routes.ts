@@ -24,6 +24,9 @@ export default [
           index("./routes/product/product.list.tsx"),
           route(":slug", "./routes/product/product.detail.tsx"),
         ]),
+
+        // cart routes
+        ...prefix("cart", [index("./routes/cart/cart.view.tsx")]),
       ]),
     ]),
 

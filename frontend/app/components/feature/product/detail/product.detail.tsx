@@ -14,12 +14,15 @@ import {
   Truck,
   Shield,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import type { GetProductDetailResponse } from "~/services/product/dto/get-product.response";
 import { formatCurrency, formatImageUrl } from "~/common/helpers/format.helper";
 import { toast } from "sonner";
 import ProductReview from "./product.review";
 import ProductSimilar from "./product.similar";
+import { cartService } from "~/services/cart/cart.service";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
 
 interface ProductDetailProps {
   product: GetProductDetailResponse;
@@ -28,6 +31,7 @@ interface ProductDetailProps {
 const ProductDetail = ({ product }: ProductDetailProps) => {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   const isOutOfStock = product.stockQuantity === 0;
   const isLowStock = product.stockQuantity > 0 && product.stockQuantity < 10;
@@ -39,11 +43,40 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
     }
   };
 
-  const handleAddToCart = () => {
-    // TODO: Implement add to cart logic
-    toast.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng`, {
-      description: `${product.name}`,
-    });
+  const handleAddToCart = async () => {
+    if (isAddingToCart) return;
+
+    setIsAddingToCart(true);
+    try {
+      const response = await cartService.addToCart({
+        productId: product.id,
+        quantity: quantity,
+      });
+
+      if (response.success) {
+        toast.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng`, {
+          description: `${product.name}`,
+          duration: 3000,
+        });
+        // Reset quantity to 1 after successful add
+        setQuantity(1);
+      } else {
+        const errorMessage = response.errors
+          ? getFirstErrorMessage(response as any) || response.message
+          : response.message;
+        toast.error("Không thể thêm vào giỏ hàng", {
+          description: errorMessage || "Vui lòng thử lại sau",
+          duration: 4000,
+        });
+      }
+    } catch (error) {
+      toast.error("Đã xảy ra lỗi", {
+        description: "Không thể kết nối đến server. Vui lòng thử lại sau.",
+        duration: 4000,
+      });
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   const handleToggleWishlist = () => {
@@ -226,10 +259,19 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
               size="lg"
               className="flex-1"
               onClick={handleAddToCart}
-              disabled={isOutOfStock || !product.isActive}
+              disabled={isOutOfStock || !product.isActive || isAddingToCart}
             >
-              <ShoppingCart className="h-5 w-5 mr-2" />
-              {isOutOfStock ? "Hết hàng" : "Thêm vào giỏ"}
+              {isAddingToCart ? (
+                <>
+                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                  Đang thêm...
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-5 w-5 mr-2" />
+                  {isOutOfStock ? "Hết hàng" : "Thêm vào giỏ"}
+                </>
+              )}
             </Button>
             <Button
               size="lg"

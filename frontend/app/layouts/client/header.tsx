@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { Menu, ShoppingCart } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
+import { Badge } from "~/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "~/components/ui/sheet";
 import useAuth from "~/store/auth/auth.hook";
 import { useAppDispatch } from "~/hooks/redux";
@@ -29,6 +30,9 @@ const Header = () => {
   const navigate = useNavigate();
   const { isLogin, user } = useAuth();
   const dispatch = useAppDispatch();
+
+  // TODO: Replace with actual cart item count from useCart hook
+  const cartItemCount = 5;
 
   const handleLogout = async () => {
     dispatch(logout());
@@ -62,6 +66,24 @@ const Header = () => {
 
         {/* Khu vực phải */}
         <div className="hidden md:flex items-center gap-4">
+          {/* Cart Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            onClick={() => navigate("/cart")}
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {cartItemCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+              >
+                {cartItemCount > 99 ? "99+" : cartItemCount}
+              </Badge>
+            )}
+          </Button>
+
           {!isLogin ? (
             <>
               <Button variant="outline" onClick={() => navigate("/login")}>
@@ -118,6 +140,24 @@ const Header = () => {
             </SheetTrigger>
             <SheetContent side="left" className="w-64">
               <div className="mt-6 flex flex-col gap-4">
+                {/* Cart Button Mobile */}
+                <Button
+                  variant="outline"
+                  className="justify-start gap-2 relative"
+                  onClick={() => navigate("/cart")}
+                >
+                  <ShoppingCart className="h-5 w-5" />
+                  Giỏ hàng
+                  {cartItemCount > 0 && (
+                    <Badge
+                      variant="destructive"
+                      className="ml-auto h-5 px-2 text-xs"
+                    >
+                      {cartItemCount}
+                    </Badge>
+                  )}
+                </Button>
+
                 {navItems.map((item) => (
                   <Link
                     key={item.href}

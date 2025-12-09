@@ -11,8 +11,7 @@ import { ProductStatus } from "~/types/entities/product.types";
 import { toast } from "sonner";
 import type { ProductResponse } from "~/services/product/dto/get-product.response";
 import { Package } from "lucide-react";
-
-const ITEMS_PER_PAGE = 8;
+import { REQUEST_LIMIT_PER_PAGE } from "~/common/constants/request.constant";
 
 const ProductList = () => {
   const [filters, setFilters] = useState<{
@@ -33,7 +32,7 @@ const ProductList = () => {
     currentPage: 1,
     totalPages: 1,
     totalItems: 0,
-    itemsPerPage: ITEMS_PER_PAGE,
+    itemsPerPage: REQUEST_LIMIT_PER_PAGE,
   });
 
   // Fetch products with filters
