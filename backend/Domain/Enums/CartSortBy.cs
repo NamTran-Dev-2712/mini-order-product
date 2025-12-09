@@ -1,0 +1,11 @@
+public enum CartSortBy
+{
+    CREATE_AT_ASC,
+    CREATE_AT_DESC,
+    PRICE_ASC,
+    PRICE_DESC,
+    QUANTITY_ASC,
+    QUANTITY_DESC,
+    PRODUCT_NAME_ASC,
+    PRODUCT_NAME_DESC
+}

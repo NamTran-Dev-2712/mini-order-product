@@ -38,6 +38,6 @@ public class CartItem
     public DateTime? UpdateAt { get; set; }
 
     // Navigation properties
-    public virtual required Cart Cart { get; set; }
-    public virtual required Product Product { get; set; }
+    public virtual Cart? Cart { get; set; }
+    public virtual Product? Product { get; set; }
 }

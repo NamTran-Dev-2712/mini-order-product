@@ -65,6 +65,7 @@ public class CategoryController : BaseController
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> UpdateCategory(int id, UpdateCategoryRequest request, [FromServices] IValidator<UpdateCategoryRequest> validator)
     {
         request.Id = id;

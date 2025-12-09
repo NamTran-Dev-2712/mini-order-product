@@ -16,6 +16,7 @@ public class ProductController : BaseController
     }
 
     [HttpPost()]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, [FromServices] IValidator<CreateProductRequest> validator)
     {
         var validationResult = await validator.ValidateAsync(request);
@@ -64,6 +65,7 @@ public class ProductController : BaseController
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> UpdateProduct(int id, [FromForm] UpdateProductRequest request, [FromServices] IValidator<UpdateProductRequest> validator)
     {
         var validationResult = await validator.ValidateAsync(request);
@@ -81,6 +83,7 @@ public class ProductController : BaseController
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
         var response = await _productService.DeleteProductAsync(id);
