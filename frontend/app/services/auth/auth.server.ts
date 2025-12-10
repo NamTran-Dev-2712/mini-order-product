@@ -4,12 +4,17 @@ import type {
   ApiResponseError,
 } from "~/types/global/api.response";
 import type { LoginResponse } from "./dto/login.response";
+import { getCookieFromRequest } from "~/common/helpers/cookie.helper";
 
 export const authServiceFromServer = {
   getProfile: async (
     request: Request,
   ): Promise<ApiResponse<LoginResponse | null>> => {
-    const cookie = request.headers.get("cookie") ?? "";
+    const cookie = getCookieFromRequest(request) ?? "";
+
+    if (!cookie) {
+      console.warn("[auth.server] ⚠️ No cookie found in request");
+    }
 
     try {
       const res = await api.get<ApiResponse<LoginResponse | null>>(
@@ -20,9 +25,12 @@ export const authServiceFromServer = {
           },
         },
       );
+
       return res.data;
     } catch (error) {
       const err = error as ApiResponseError;
+
+      console.error("[auth.server] ❌ Failed to fetch profile:", err.message);
 
       return {
         success: false,
@@ -33,7 +41,20 @@ export const authServiceFromServer = {
     }
   },
 
-  logout: async () => {
-    await api.post("/auth/logout");
+  logout: async (request?: Request) => {
+    const cookie = request ? (getCookieFromRequest(request) ?? "") : "";
+
+    try {
+      await api.post(
+        "/auth/logout",
+        {},
+        {
+          headers: cookie ? { cookie } : {},
+        },
+      );
+      console.log("[auth.server] ✅ Logout successful");
+    } catch (error) {
+      console.error("[auth.server] ❌ Logout failed:", error);
+    }
   },
 };

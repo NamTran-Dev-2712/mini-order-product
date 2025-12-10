@@ -8,19 +8,19 @@ import type { LoginResponse } from "~/services/auth/dto/login.response";
 import { authServiceFromServer } from "~/services/auth/auth.server";
 import UserProvider from "~/components/provider/user.provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { withCookieForwarding } from "~/common/helpers/loader.helper";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   try {
     const res = await authServiceFromServer.getProfile(request);
 
     if (res.success && res.data) {
-      const user = res.data;
-
-      return user;
+      // Automatically forward any new cookies (from token refresh) to browser
+      return withCookieForwarding(res.data);
     } else {
+      return withCookieForwarding(null);
     }
   } catch (error) {
-    console.error(error);
     return null;
   }
 };

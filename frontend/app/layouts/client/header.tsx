@@ -67,22 +67,24 @@ const Header = () => {
         {/* Khu vực phải */}
         <div className="hidden md:flex items-center gap-4">
           {/* Cart Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            onClick={() => navigate("/cart")}
-          >
-            <ShoppingCart className="h-5 w-5" />
-            {cartItemCount > 0 && (
-              <Badge
-                variant="destructive"
-                className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
-              >
-                {cartItemCount > 99 ? "99+" : cartItemCount}
-              </Badge>
-            )}
-          </Button>
+          {isLogin && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              onClick={() => navigate("/cart")}
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {cartItemCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                >
+                  {cartItemCount > 99 ? "99+" : cartItemCount}
+                </Badge>
+              )}
+            </Button>
+          )}
 
           {!isLogin ? (
             <>
@@ -141,22 +143,24 @@ const Header = () => {
             <SheetContent side="left" className="w-64">
               <div className="mt-6 flex flex-col gap-4">
                 {/* Cart Button Mobile */}
-                <Button
-                  variant="outline"
-                  className="justify-start gap-2 relative"
-                  onClick={() => navigate("/cart")}
-                >
-                  <ShoppingCart className="h-5 w-5" />
-                  Giỏ hàng
-                  {cartItemCount > 0 && (
-                    <Badge
-                      variant="destructive"
-                      className="ml-auto h-5 px-2 text-xs"
-                    >
-                      {cartItemCount}
-                    </Badge>
-                  )}
-                </Button>
+                {isLogin && (
+                  <Button
+                    variant="outline"
+                    className="justify-start gap-2 relative"
+                    onClick={() => navigate("/cart")}
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    Giỏ hàng
+                    {cartItemCount > 0 && (
+                      <Badge
+                        variant="destructive"
+                        className="ml-auto h-5 px-2 text-xs"
+                      >
+                        {cartItemCount}
+                      </Badge>
+                    )}
+                  </Button>
+                )}
 
                 {navItems.map((item) => (
                   <Link
