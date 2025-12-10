@@ -41,5 +41,5 @@ public class Order
 
     // Navigation properties
     public virtual User? User { get; set; }
-    public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+    public virtual ICollection<OrderItem>? OrderItems { get; set; }
 }

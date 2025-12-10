@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-[Table("order_details")]
-public class OrderDetail
+[Table("order_items")]
+public class OrderItem
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

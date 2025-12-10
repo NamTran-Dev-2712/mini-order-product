@@ -50,7 +50,7 @@ public class Product
 
     // Navigation properties
     public virtual Category? Category { get; set; }
-    public virtual ICollection<OrderDetail>? OrderDetails { get; set; }
+    public virtual ICollection<OrderItem>? OrderItems { get; set; }
 
     public async Task SetUpdateProduct(UpdateProductRequest request, IImageService imageService)
     {

@@ -217,7 +217,7 @@ namespace _.Migrations
                     b.ToTable("orders");
                 });
 
-            modelBuilder.Entity("OrderDetail", b =>
+            modelBuilder.Entity("OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -260,7 +260,7 @@ namespace _.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("order_details");
+                    b.ToTable("order_items");
                 });
 
             modelBuilder.Entity("Product", b =>
@@ -436,16 +436,16 @@ namespace _.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("OrderDetail", b =>
+            modelBuilder.Entity("OrderItem", b =>
                 {
                     b.HasOne("Order", "Order")
-                        .WithMany("OrderDetails")
+                        .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Product", "Product")
-                        .WithMany("OrderDetails")
+                        .WithMany("OrderItems")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -480,12 +480,12 @@ namespace _.Migrations
 
             modelBuilder.Entity("Order", b =>
                 {
-                    b.Navigation("OrderDetails");
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("Product", b =>
                 {
-                    b.Navigation("OrderDetails");
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("User", b =>
