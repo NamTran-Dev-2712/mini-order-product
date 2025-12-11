@@ -26,7 +26,9 @@ export default [
         ]),
 
         // cart routes
-        ...prefix("cart", [index("./routes/cart/cart.view.tsx")]),
+        layout("./components/provider/auth.provider.tsx", [
+          ...prefix("cart", [index("./routes/cart/cart.view.tsx")]),
+        ]),
       ]),
     ]),
 
