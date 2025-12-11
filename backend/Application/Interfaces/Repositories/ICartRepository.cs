@@ -14,4 +14,5 @@ public interface ICartRepository
     void UpdateCartItem(CartItem cartItem);
     void DeleteCartItem(CartItem cartItem);
     Task<IDbContextTransaction> BeginTransactionAsync();
+    Task<int> GetTotalItemsInCartByUserIdAsync(int userId);
 }

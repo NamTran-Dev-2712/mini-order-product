@@ -14,6 +14,13 @@ export const authServiceFromServer = {
 
     if (!cookie) {
       console.warn("[auth.server] ⚠️ No cookie found in request");
+      await api.post("/auth/logout");
+      return {
+        success: false,
+        message: "No authentication cookie found",
+        data: null,
+        errors: null,
+      };
     }
 
     try {
@@ -45,13 +52,7 @@ export const authServiceFromServer = {
     const cookie = request ? (getCookieFromRequest(request) ?? "") : "";
 
     try {
-      await api.post(
-        "/auth/logout",
-        {},
-        {
-          headers: cookie ? { cookie } : {},
-        },
-      );
+      await api.post("/auth/logout", {});
       console.log("[auth.server] ✅ Logout successful");
     } catch (error) {
       console.error("[auth.server] ❌ Logout failed:", error);

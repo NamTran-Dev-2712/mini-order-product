@@ -31,9 +31,6 @@ const Header = () => {
   const { isLogin, user } = useAuth();
   const dispatch = useAppDispatch();
 
-  // TODO: Replace with actual cart item count from useCart hook
-  const cartItemCount = 5;
-
   const handleLogout = async () => {
     dispatch(logout());
     await authSerivce.logout();
@@ -75,12 +72,12 @@ const Header = () => {
               onClick={() => navigate("/cart")}
             >
               <ShoppingCart className="h-5 w-5" />
-              {cartItemCount > 0 && (
+              {user && user.totalCart > 0 && (
                 <Badge
                   variant="destructive"
                   className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
                 >
-                  {cartItemCount > 99 ? "99+" : cartItemCount}
+                  {user.totalCart > 99 ? "99+" : user.totalCart}
                 </Badge>
               )}
             </Button>
@@ -151,12 +148,12 @@ const Header = () => {
                   >
                     <ShoppingCart className="h-5 w-5" />
                     Giỏ hàng
-                    {cartItemCount > 0 && (
+                    {user && user.totalCart > 0 && (
                       <Badge
                         variant="destructive"
                         className="ml-auto h-5 px-2 text-xs"
                       >
-                        {cartItemCount}
+                        {user.totalCart > 99 ? "99+" : user.totalCart}
                       </Badge>
                     )}
                   </Button>

@@ -16,6 +16,9 @@ public class Order
     [Column("total_amount", TypeName = "decimal(10,2)")]
     public decimal TotalAmount { get; set; }
 
+    [Column("shipping_fee", TypeName = "decimal(10,2)")]
+    public decimal ShippingFee { get; set; }
+
     [Column("status")]
     public OrderStatus Status { get; set; } = OrderStatus.PENDING;
 

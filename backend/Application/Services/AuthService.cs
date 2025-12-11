@@ -48,7 +48,8 @@ public class AuthService : IAuthService
             Username = user.Username,
             Email = user.Email,
             FullName = user.FullName,
-            Role = user.Role.ToString()
+            Role = user.Role.ToString(),
+            TotalCart = await _uow.Carts.GetTotalItemsInCartByUserIdAsync(user.Id)
         };
 
         return response;

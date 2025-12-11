@@ -11,12 +11,14 @@ public class AuthController : BaseController
     private readonly IJwtService _jwtService;
     private readonly ICookieService _cookieService;
     private readonly IAuthService _authService;
+    private readonly ICartService _cartService;
 
-    public AuthController(IJwtService jwtService, ICookieService cookieService, IAuthService authService)
+    public AuthController(IJwtService jwtService, ICookieService cookieService, IAuthService authService, ICartService cartService)
     {
         _jwtService = jwtService;
         _cookieService = cookieService;
         _authService = authService;
+        _cartService = cartService;
     }
 
     [HttpPost("register")]
@@ -91,7 +93,8 @@ public class AuthController : BaseController
             Email = user.Email,
             FullName = user.FullName,
             Role = user.Role.ToString(),
-            Username = user.Username
+            Username = user.Username,
+            TotalCart = await _cartService.GetTotalItemsInCartByUserIdAsync(user.Id)
         };
 
         return Success(response, "Profile success");

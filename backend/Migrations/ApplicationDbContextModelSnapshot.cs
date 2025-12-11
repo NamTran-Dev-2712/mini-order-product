@@ -194,6 +194,10 @@ namespace _.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("shipping_address");
 
+                    b.Property<decimal>("ShippingFee")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("shipping_fee");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");

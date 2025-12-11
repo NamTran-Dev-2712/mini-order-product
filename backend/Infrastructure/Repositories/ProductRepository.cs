@@ -53,4 +53,23 @@ public class ProductRepository : IProductRepository
     {
         _context.Products.Update(product);
     }
+
+    public async Task<Product?> GetByIdWithLockAsync(int id)
+    {
+        // Use raw SQL with FOR UPDATE to acquire row-level pessimistic lock
+        // This prevents other transactions from reading or modifying this row
+        // until current transaction commits or rolls back
+        return await _context.Products
+            .FromSqlRaw("SELECT * FROM products WHERE id = {0} FOR UPDATE", id)
+            .FirstOrDefaultAsync();
+    }
+
+    public void UpdateProductStock(int productId, int quantityToDecrease)
+    {
+        var product = _context.Products.Find(productId);
+        if (product != null)
+        {
+            product.StockQuantity -= quantityToDecrease;
+        }
+    }
 }

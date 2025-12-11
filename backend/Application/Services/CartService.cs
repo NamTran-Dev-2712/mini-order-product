@@ -227,4 +227,9 @@ public class CartService : ICartService
             _ => query.OrderByDescending(x => x.CreateAt)
         };
     }
+
+    public Task<int> GetTotalItemsInCartByUserIdAsync(int userId)
+    {
+        return _uow.Carts.GetTotalItemsInCartByUserIdAsync(userId);
+    }
 }

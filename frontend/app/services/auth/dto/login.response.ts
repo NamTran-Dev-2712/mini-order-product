@@ -6,4 +6,5 @@ export interface LoginResponse {
   email: string;
   fullName: string;
   role: Role;
+  totalCart: number;
 }

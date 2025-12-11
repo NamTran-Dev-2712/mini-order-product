@@ -86,4 +86,12 @@ public class CartRepository : ICartRepository
     {
         return await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
     }
+
+    public Task<int> GetTotalItemsInCartByUserIdAsync(int userId)
+    {
+        return _context.Carts
+            .Where(x => x.UserId == userId)
+            .Select(x => x.TotalItems)
+            .FirstOrDefaultAsync();
+    }
 }

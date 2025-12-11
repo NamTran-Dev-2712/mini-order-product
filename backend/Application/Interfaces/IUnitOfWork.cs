@@ -4,5 +4,6 @@ public interface IUnitOfWork
     ICategoryRepository Categories { get; }
     IProductRepository Products { get; }
     ICartRepository Carts { get; }
+    IOrderRepository Orders { get; }
     Task<int> SaveChangesAsync();
 }

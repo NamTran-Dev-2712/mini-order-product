@@ -1,0 +1,9 @@
+public enum OrderSortBy
+{
+    CREATE_AT_ASC,
+    CREATE_AT_DESC,
+    TOTAL_AMOUNT_ASC,
+    TOTAL_AMOUNT_DESC,
+    STATUS_ASC,
+    STATUS_DESC
+}
