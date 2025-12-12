@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
-import { Minus, Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { Trash2, Loader2, AlertCircle } from "lucide-react";
 import type { CartItemResponse } from "~/services/cart/dto/get-cart.response";
 import { formatCurrency, formatImageUrl } from "~/common/helpers/format.helper";
 import { Link } from "react-router";
@@ -136,29 +136,16 @@ const CartItem = ({ item, onRemove, isRemoving = false }: CartItemProps) => {
                   </span>
                 </div>
 
-                {/* Quantity Controls & Delete (Mobile) */}
+                {/* Quantity Display & Delete (Mobile) */}
                 <div className="flex items-center justify-between md:justify-end gap-3">
-                  {/* Quantity Display - Read only for now */}
-                  <div className="flex items-center border rounded-lg">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 cursor-not-allowed opacity-50"
-                      disabled
-                    >
-                      <Minus className="h-3 w-3" />
-                    </Button>
-                    <span className="w-10 text-center font-medium text-sm">
+                  {/* Quantity Display Only */}
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-lg">
+                    <span className="text-xs text-muted-foreground">
+                      Số lượng:
+                    </span>
+                    <span className="font-semibold text-sm">
                       {item.quantity}
                     </span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 cursor-not-allowed opacity-50"
-                      disabled
-                    >
-                      <Plus className="h-3 w-3" />
-                    </Button>
                   </div>
 
                   {/* Delete Button - Mobile */}

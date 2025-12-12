@@ -17,11 +17,13 @@ import CartSummary from "./cart-summary";
 import EmptyCart from "./empty-cart";
 import { toast } from "sonner";
 import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import { useNavigate } from "react-router";
 
 const CartView = () => {
   const [sortBy, setSortBy] = useState<CartSortBy>(CartSortBy.CREATE_AT_DESC);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const observerTarget = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   const {
     data,
@@ -100,9 +102,8 @@ const CartView = () => {
   };
 
   const handleCheckout = () => {
-    toast.info("Chức năng thanh toán", {
-      description: "Tính năng đang được phát triển",
-    });
+    // Navigate to checkout page
+    navigate("/order/checkout");
   };
 
   const scrollToTop = () => {

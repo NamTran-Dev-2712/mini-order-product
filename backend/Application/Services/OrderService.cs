@@ -190,13 +190,36 @@ public class OrderService : IOrderService
             TotalPrice = x.TotalPrice
         }).ToArray() ?? Array.Empty<OrderItemDetailResponse>();
 
+        var status = "";
+        switch (order.Status)
+        {
+            case OrderStatus.PENDING:
+                status = "PENDING";
+                break;
+            case OrderStatus.CONFIRMED:
+                status = "CONFIRMED";
+                break;
+            case OrderStatus.SHIPPING:
+                status = "SHIPPING";
+                break;
+            case OrderStatus.COMPLETED:
+                status = "COMPLETED";
+                break;
+            case OrderStatus.CANCELLED:
+                status = "CANCELLED";
+                break;
+            default:
+                status = "UNKNOWN";
+                break;
+        }
+
         return new GetOrderDetailResponse
         {
             Id = order.Id,
             UserId = order.UserId,
             TotalAmount = order.TotalAmount,
             ShippingFee = order.ShippingFee,
-            Status = order.Status,
+            Status = status,
             ShippingAddress = order.ShippingAddress,
             Phone = order.Phone,
             Note = order.Note,

@@ -28,6 +28,12 @@ export default [
         // cart routes
         layout("./components/provider/auth.provider.tsx", [
           ...prefix("cart", [index("./routes/cart/cart.view.tsx")]),
+
+          // order routes
+          ...prefix("order", [
+            route("checkout", "./routes/order/checkout.tsx"),
+            route(":id/success", "./routes/order/order.success.tsx"),
+          ]),
         ]),
       ]),
     ]),
