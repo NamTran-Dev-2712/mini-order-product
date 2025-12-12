@@ -242,13 +242,17 @@ const AdminSidebar = ({
   return (
     <div
       className={cn(
-        "hidden lg:flex flex-col h-screen bg-background border-r transition-all duration-300",
-        isTablet ? "w-16" : "w-64",
-        isOpen ? "translate-x-0" : "-translate-x-full",
+        "hidden md:flex flex-col h-screen bg-background border-r transition-all duration-300",
+        isOpen ? (isTablet ? "w-16" : "w-64") : "w-0 border-0",
       )}
     >
       {/* Desktop/Tablet header */}
-      <div className="flex items-center justify-between p-4 border-b">
+      <div
+        className={cn(
+          "flex items-center justify-between p-4 border-b transition-opacity duration-300",
+          !isOpen && "opacity-0 pointer-events-none",
+        )}
+      >
         {!isTablet && <h2 className="text-lg font-semibold">Bảng quản trị</h2>}
         <Button variant="ghost" size="icon" onClick={onToggle}>
           {isTablet ? <Menu className="size-4" /> : <X className="size-4" />}
@@ -256,7 +260,12 @@ const AdminSidebar = ({
       </div>
 
       {/* Desktop/Tablet navigation */}
-      <nav className="flex-1 space-y-1 p-4 overflow-y-auto">
+      <nav
+        className={cn(
+          "flex-1 space-y-1 p-4 overflow-y-auto transition-opacity duration-300",
+          !isOpen && "opacity-0 pointer-events-none",
+        )}
+      >
         {navItems.map((item) => renderNavItem(item))}
       </nav>
     </div>
