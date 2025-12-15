@@ -74,7 +74,7 @@ services:
       - Jwt__Audience=${JWT_AUDIENCE}
       - Jwt__AccessTokenExpiryMinutes=${JWT_ACCESS_TOKEN_EXPIRY}
       - Jwt__RefreshTokenExpiryMinutes=${JWT_REFRESH_TOKEN_EXPIRY}
-      - AllowOrigin=${ALLOWED_ORIGINS}
+      - AllowOrigins=${ALLOWED_ORIGINS}
       - Kestrel__Endpoints__Http__Url=http://0.0.0.0:${PORT_BACKEND}
       - Admin__User=${USERNAME}
       - Admin__Email=${EMAIL}
