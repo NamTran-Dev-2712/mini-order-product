@@ -33,6 +33,9 @@ export const authSerivce = {
     loginRequest: LoginRequest,
   ): Promise<ApiResponse<LoginResponse | null>> => {
     try {
+      // show url in console
+      console.log(api.defaults.baseURL + "/auth/login");
+
       const res = await api.post<ApiResponse<LoginResponse | null>>(
         "/auth/login",
         loginRequest,
@@ -52,6 +55,9 @@ export const authSerivce = {
 
   getProfile: async (): Promise<ApiResponse<LoginResponse | null>> => {
     try {
+      // show url in console
+      console.log(api.defaults.baseURL + "/auth/profile");
+
       const res =
         await api.get<ApiResponse<LoginResponse | null>>("/auth/profile");
       return res.data;

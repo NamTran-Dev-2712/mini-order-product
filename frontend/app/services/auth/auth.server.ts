@@ -24,6 +24,9 @@ export const authServiceFromServer = {
     }
 
     try {
+      // show url in console
+      console.log(api.defaults.baseURL + "/auth/profile");
+
       const res = await api.get<ApiResponse<LoginResponse | null>>(
         "/auth/profile",
         {
