@@ -14,7 +14,8 @@ public static class ServiceCollectionExtensions
 
     public static void AddCorsPolicy(this IServiceCollection services, IConfiguration configuration)
     {
-        var allowedOrigins = configuration.GetSection("AllowOrigin").Get<string[]>();
+        var allowedOrigins = configuration["AllowOrigins"]
+    ?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         services.AddCors(options =>
         {
             options.AddPolicy("Restricted", policy =>
