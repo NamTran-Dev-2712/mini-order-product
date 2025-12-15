@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:latest
     container_name: my_db
+    hostname: my_db
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
@@ -61,6 +62,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: my_backend
+    hostname: my_backend
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
@@ -107,11 +109,12 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: my_frontend
+    hostname: my_frontend
     restart: always
     environment:
-      - VITE_API_URL=http://my_backend:${PORT_BACKEND}/api
-      - VITE_BACKEND_URL=http://my_backend:${PORT_BACKEND}
-      - API_URL=http://my_backend:${PORT_BACKEND}/api
+      - VITE_API_URL=${VITE_API_URL}
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
+      - API_URL=${API_URL}
       - NODE_ENV=production
     depends_on:
       backend:
