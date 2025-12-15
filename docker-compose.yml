@@ -13,8 +13,8 @@ services:
           memory: 256M
         reservations:
           memory: 128M
-    # ports:
-    #   - "5432:5432"
+    ports:
+      - "5432:5432"
     volumes:
       - db-backend-data:/var/lib/postgresql/
     healthcheck:
@@ -23,7 +23,8 @@ services:
       timeout: 30s
       retries: 5
     networks:
-      - private-network
+      # - private-network
+      - app-network
 
   # Backend migration service (chỉ chạy migration)
   backend-migration:
@@ -73,10 +74,9 @@ services:
       - Jwt__RefreshTokenExpiryMinutes=${JWT_REFRESH_TOKEN_EXPIRY}
       - AllowOrigin=${ALLOWED_ORIGINS}
       - Kestrel__Endpoints__Http__Url=http://0.0.0.0:${PORT_BACKEND}
-      - UserAdmin__Username=${USERNAME}
-      - UserAdmin__Email=${EMAIL}
-      - UserAdmin__Password=${PASSWORD}
-      - UserAdmin__FullName=Trần Nhật Nam
+      - Admin__User=${USERNAME}
+      - Admin__Email=${EMAIL}
+      - Admin__Password=${PASSWORD}
     ports:
       - "${PORT_BACKEND}:5000"
     depends_on:

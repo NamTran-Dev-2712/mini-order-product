@@ -75,5 +75,8 @@ public static class DependencyInjection
 
         // image service
         services.AddScoped<IImageService, ImageService>();
+
+        // data seeder
+        services.AddScoped<IDataSeeder, DataSeederService>();
     }
 }

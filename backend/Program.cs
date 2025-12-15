@@ -45,6 +45,23 @@ if (!Directory.Exists(uploadsPath))
 // health check
 app.MapGet("/health", () => Results.Ok(new { status = "running" }));
 
+// seed admin user
+try
+{
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+
+    var dataSeeder = services.GetRequiredService<IDataSeeder>();
+
+    await dataSeeder.SeedAdminUserAsync();
+
+    app.Logger.LogInformation("Admin user seeding completed successfully.");
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "An error occurred while seeding the Admin user.");
+}
+
 // config static files
 var staticFileSettings = builder.Configuration.GetSection("StaticFileSettings").Get<StaticFileSettings>();
 app.UseStaticFiles(new StaticFileOptions
