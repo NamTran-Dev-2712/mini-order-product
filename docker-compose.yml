@@ -80,7 +80,7 @@ services:
       - Admin__Email=${EMAIL}
       - Admin__Password=${PASSWORD}
     ports:
-      - "${PORT_BACKEND}:5000"
+      - "127.0.0.1:${PORT_BACKEND}:${PORT_BACKEND}"
     depends_on:
       db:
        condition: service_healthy
@@ -120,7 +120,7 @@ services:
       backend:
         condition: service_started
     ports:
-      - "${PORT_FRONTEND}:3000"
+      - "127.0.0.1:${PORT_FRONTEND}:${PORT_FRONTEND}"
     deploy:
       resources:
         limits:
