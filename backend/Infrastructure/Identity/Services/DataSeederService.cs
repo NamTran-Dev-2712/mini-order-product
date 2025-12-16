@@ -27,8 +27,8 @@ public class DataSeederService : IDataSeeder
         }
 
         // logging purpose only
-        Console.WriteLine($"Seeding admin user: {adminUsername}, {adminEmail}");
-        Console.WriteLine($"Seeding admin user: {adminFullName}, {adminPassword}");
+        // Console.WriteLine($"Seeding admin user: {adminUsername}, {adminEmail}");
+        // Console.WriteLine($"Seeding admin user: {adminFullName}, {adminPassword}");
 
         var existingAdmin = await _unitOfWork.Users.GetUserByUsernameAsync(adminUsername);
         if (existingAdmin == null)

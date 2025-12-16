@@ -14,8 +14,8 @@ services:
           memory: 256M
         reservations:
           memory: 128M
-    ports:
-      - "5432:5432"
+    # ports:
+    #   - "5432:5432"
     volumes:
       - db-backend-data:/var/lib/postgresql/
     healthcheck:
@@ -24,8 +24,7 @@ services:
       timeout: 30s
       retries: 5
     networks:
-      # - private-network
-      - app-network
+      - private-network
 
   # Backend migration service (chỉ chạy migration)
   backend-migration:
@@ -54,7 +53,7 @@ services:
     networks:
       - private-network
       - app-network
-    restart: "no"
+    # restart: "no"
 
   # Backend service
   backend:
