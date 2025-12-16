@@ -18,21 +18,22 @@ public class CookieService : ICookieService
     {
         string accessTokenExpiryMinutes = _configuration.GetSection("Jwt")["AccessTokenExpiryMinutes"];
         string refreshTokenExpiryMinutes = _configuration.GetSection("Jwt")["RefreshTokenExpiryMinutes"];
+        bool useHttps = _configuration.GetValue<bool>("UseHttps");
 
         var accessTokenCookieOptions = new CookieOptions
         {
             Expires = DateTime.Now.AddMinutes(Convert.ToDouble(accessTokenExpiryMinutes)),
             HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict
+            Secure = useHttps,
+            SameSite = useHttps ? SameSiteMode.None : SameSiteMode.Strict
         };
 
         var refreshTokenCookieOptions = new CookieOptions
         {
             Expires = DateTime.Now.AddMinutes(Convert.ToDouble(refreshTokenExpiryMinutes)),
             HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict
+            Secure = useHttps,
+            SameSite = useHttps ? SameSiteMode.None : SameSiteMode.Strict
         };
 
         response.Cookies.Append("access_token", accessToken, accessTokenCookieOptions);
