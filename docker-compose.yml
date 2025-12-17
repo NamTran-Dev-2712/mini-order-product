@@ -97,6 +97,8 @@ services:
     networks:
       - private-network
       - app-network
+    volumes:
+      - uploads-data:/app/Uploads
     # healthcheck:
     #   test: ["CMD-SHELL", "curl", "-f", "http://localhost:${PORT_BACKEND}/health"]
     #   interval: 30s
@@ -137,6 +139,7 @@ services:
 
 volumes:
   db-backend-data:
+  uploads-data:
 
 networks:
   app-network:

@@ -35,6 +35,9 @@ WORKDIR /app
 # Sao chép file đã build từ stage build
 COPY --from=build /app .
 
+# TẠO THƯ MỤC UPLOADS VÀ CẤP QUYỀN (THÊM DÒNG NÀY)
+RUN mkdir -p Uploads && chown -R appuser:appgroup Uploads && chmod 755 Uploads
+
 # Sao chép entrypoint script
 COPY entrypoint.sh .
 RUN chmod +x entrypoint.sh
