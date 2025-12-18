@@ -16,5 +16,7 @@ export const formatCurrency = (value: number) => {
 };
 
 export const formatImageUrl = (url: string) => {
-  return import.meta.env.VITE_BACKEND_URL + url;
+  return typeof window !== "undefined"
+    ? window.ENV.VITE_BACKEND_URL + url
+    : import.meta.env.VITE_BACKEND_URL + url;
 };

@@ -5,9 +5,9 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
 } from "react-router";
 import { ThemeProvider } from "next-themes";
-import { useEffect, useState } from "react";
 
 import type { Route } from "./+types/root";
 import "@fontsource/poppins/400.css";
@@ -20,16 +20,23 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const data = useLoaderData<typeof loader>();
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>
-      <body suppressHydrationWarning>
+      <body>
         {children}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.ENV = ${JSON.stringify(data?.ENV || {})};`,
+          }}
+        />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -37,14 +44,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+export async function loader() {
+  return {
+    ENV: {
+      VITE_API_URL: process.env.VITE_API_URL,
+      VITE_BACKEND_URL: process.env.VITE_BACKEND_URL,
+    },
+  };
+}
+
 export default function App() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) {
-    return <Outlet />;
-  }
-
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <Outlet />
