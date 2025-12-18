@@ -116,6 +116,8 @@ services:
     container_name: my_frontend
     hostname: my_frontend
     restart: always
+    env_file:
+      - .env
     environment:
       - VITE_API_URL=${VITE_API_URL}
       - VITE_BACKEND_URL=${VITE_BACKEND_URL}
