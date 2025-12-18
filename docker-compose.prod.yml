@@ -1,0 +1,151 @@
+services:
+  # database service
+  db:
+    image: postgres:latest
+    container_name: my_db
+    hostname: my_db
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+    # ports:
+    #   - "5432:5432"
+    volumes:
+      - db-backend-data:/var/lib/postgresql/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+    networks:
+      - private-network
+
+  # Backend migration service (chỉ chạy migration)
+  backend-migration:
+    # build:
+    #   context: ./backend
+    #   dockerfile: Dockerfile.migration
+    image: namtran2712/mini_e_commerce-backend-migration:latest
+    container_name: my_backend_migration
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Jwt__Key=${JWT_KEY}
+      - Jwt__Issuer=${JWT_ISSUER}
+      - Jwt__Audience=${JWT_AUDIENCE}
+      - Jwt__AccessTokenExpiryMinutes=${JWT_ACCESS_TOKEN_EXPIRY}
+      - Jwt__RefreshTokenExpiryMinutes=${JWT_REFRESH_TOKEN_EXPIRY}
+      - AllowOrigin=${ALLOWED_ORIGINS}
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - private-network
+      - app-network
+    # restart: "no"
+
+  # Backend service
+  backend:
+    # build:
+    #   context: ./backend
+    #   dockerfile: Dockerfile
+    image: namtran2712/mini_e_commerce-backend:latest
+    container_name: my_backend
+    hostname: my_backend
+    restart: always
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - ASPNETCORE_URLS=${ASPNETCORE_URLS}
+      - ASPNETCORE_HTTPS_PORT=${ASPNETCORE_HTTPS_PORT}
+      - UseHttps=${USE_HTTPS}
+      - ConnectionStrings__DefaultConnection=Host=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - Jwt__Key=${JWT_KEY}
+      - Jwt__Issuer=${JWT_ISSUER}
+      - Jwt__Audience=${JWT_AUDIENCE}
+      - Jwt__AccessTokenExpiryMinutes=${JWT_ACCESS_TOKEN_EXPIRY}
+      - Jwt__RefreshTokenExpiryMinutes=${JWT_REFRESH_TOKEN_EXPIRY}
+      - AllowOrigins=${ALLOWED_ORIGINS}
+      - Kestrel__Endpoints__Http__Url=http://0.0.0.0:${PORT_BACKEND}
+      - Admin__User=${USERNAME}
+      - Admin__Email=${EMAIL}
+      - Admin__Password=${PASSWORD}
+    ports:
+      - "127.0.0.1:${PORT_BACKEND}:${PORT_BACKEND}"
+    depends_on:
+      db:
+       condition: service_healthy
+      backend-migration:
+        condition: service_completed_successfully
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    networks:
+      - private-network
+      - app-network
+    volumes:
+      - uploads-data:/app/Uploads
+    # healthcheck:
+    #   test: ["CMD-SHELL", "curl", "-f", "http://localhost:${PORT_BACKEND}/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+
+  # Frontend service
+  frontend:
+    # build:
+    #   context: ./frontend
+    #   dockerfile: Dockerfile
+    image: namtran2712/mini_e_commerce-frontend:latest
+    container_name: my_frontend
+    hostname: my_frontend
+    restart: always
+    environment:
+      - VITE_API_URL=${VITE_API_URL}
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
+      - API_URL=${API_URL}
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${PORT_FRONTEND}:${PORT_FRONTEND}"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl", "-f", "http://localhost:${PORT_FRONTEND}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  db-backend-data:
+  uploads-data:
+
+networks:
+  app-network:
+    driver: bridge
+  private-network:
+    internal: true
