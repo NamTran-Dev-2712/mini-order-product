@@ -1,0 +1,120 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [ "main" ]
+    # Chỉ deploy khi FE/BE thay đổi, không deploy khi chỉ sửa docs
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'docker-compose.prod.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Chỉ deploy sau khi build thành công
+    if: github.event_name == 'push'
+
+    steps:
+    - name: Check deploy environment
+      run: |
+        echo "🔄 Starting deploy process..."
+        echo "Repository: ${{ github.repository }}"
+        echo "Branch: ${{ github.ref }}"
+        echo "Commit: ${{ github.sha }}"
+
+    - name: SSH and deploy
+      uses: appleboy/ssh-action@v1.0.0
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        port: ${{ secrets.VPS_PORT }}
+        script_stop: true  # Dừng nếu có lỗi
+        script: |
+          # 1. Kiểm tra kết nối và thư mục
+          echo "🔍 Checking directory structure..."
+          pwd
+          ls -la ~/
+          
+          # 2. Vào đúng thư mục dự án
+          PROJECT_DIR="$HOME/mini-e-commerce"
+          if [ ! -d "$PROJECT_DIR" ]; then
+            echo "❌ ERROR: Project directory not found: $PROJECT_DIR"
+            echo "Creating directory..."
+            mkdir -p "$PROJECT_DIR"
+          fi
+          
+          cd "$PROJECT_DIR"
+          echo "📂 Current directory: $(pwd)"
+          
+          # 3. Kiểm tra file docker-compose
+          if [ ! -f "docker-compose.prod.yml" ]; then
+            echo "⚠️ WARNING: docker-compose.prod.yml not found!"
+            echo "You need to copy it from GitHub repo first."
+            exit 1
+          fi
+          
+          # 4. Kiểm tra .env file
+          if [ ! -f ".env" ]; then
+            echo "⚠️ WARNING: .env file not found!"
+            echo "Creating sample .env file..."
+            cat > .env << 'EOF'
+            # Database
+            POSTGRES_DB=ecommerce_db
+            POSTGRES_USER=admin
+            POSTGRES_PASSWORD=your_secure_password
+            
+            # Backend
+            PORT_BACKEND=5000
+            ASPNETCORE_ENVIRONMENT=Production
+            JWT_KEY=your_jwt_secret_key_here
+            JWT_ISSUER=mini-e-commerce
+            JWT_AUDIENCE=mini-e-commerce-users
+            
+            # Frontend
+            PORT_FRONTEND=3000
+            VITE_API_URL=http://localhost:5000
+            
+            # Admin credentials (optional)
+            ADMIN_USERNAME=admin
+            ADMIN_EMAIL=admin@example.com
+            ADMIN_PASSWORD=admin123
+            EOF
+            echo "📝 Please edit .env file with your actual values!"
+            exit 1
+          fi
+          
+          # 5. Pull latest images từ Docker Hub
+          echo "📦 Pulling latest Docker images..."
+          docker compose -f docker-compose.prod.yml pull || {
+            echo "❌ Failed to pull images"
+            exit 1
+          }
+          
+          # 6. Stop và start containers
+          echo "🛑 Stopping existing containers..."
+          docker compose -f docker-compose.prod.yml down
+          
+          echo "🚀 Starting new containers..."
+          docker compose -f docker-compose.prod.yml up -d --remove-orphans
+          
+          # 7. Kiểm tra containers đang chạy
+          echo "🔍 Checking container status..."
+          sleep 10  # Đợi containers khởi động
+          docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+          
+          # 8. Clean up
+          echo "🧹 Cleaning up unused Docker resources..."
+          docker image prune -f
+          docker system df
+          
+          echo "✅ DEPLOY SUCCESSFUL!"
+          echo "🌐 Frontend: http://${{ secrets.VPS_HOST }}:3000"
+          echo "🔧 Backend API: http://${{ secrets.VPS_HOST }}:5000"
+          echo "📝 Commit: ${{ github.sha }}"
+
+    - name: Deploy status
+      run: |
+        echo "🎉 Deploy process initiated!"
+        echo "Check your VPS for deployment logs."

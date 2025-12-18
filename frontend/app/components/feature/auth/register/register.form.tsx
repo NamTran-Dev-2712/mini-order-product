@@ -16,7 +16,14 @@ import {
   registerSchema,
   type RegisterSchema,
 } from "~/lib/validation/auth/register.schema";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  ArrowLeft,
+} from "lucide-react";
 import { useState } from "react";
 import { cn } from "~/lib/utils";
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -123,6 +130,17 @@ const Register = () => {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-gray-50 to-gray-100 px-4">
       <Card className="w-full max-w-md shadow-lg rounded-2xl">
         <CardHeader>
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/")}
+              className="h-8 w-8"
+              title="Quay về trang chủ"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </div>
           <h1 className="text-2xl font-bold text-center">Đăng ký</h1>
           <p className="text-sm text-muted-foreground text-center mt-1">
             Tạo tài khoản mới để bắt đầu hành trình của bạn 🚀

@@ -23,6 +23,8 @@ import ProductReview from "./product.review";
 import ProductSimilar from "./product.similar";
 import { cartService } from "~/services/cart/cart.service";
 import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import useAuth from "~/store/auth/auth.hook";
+import { useNavigate } from "react-router";
 
 interface ProductDetailProps {
   product: GetProductDetailResponse;
@@ -32,6 +34,8 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const auth = useAuth();
+  const navigate = useNavigate();
 
   const isOutOfStock = product.stockQuantity === 0;
   const isLowStock = product.stockQuantity > 0 && product.stockQuantity < 10;
@@ -45,6 +49,19 @@ const ProductDetail = ({ product }: ProductDetailProps) => {
 
   const handleAddToCart = async () => {
     if (isAddingToCart) return;
+
+    // Check if user is authenticated
+    if (!auth.isLogin) {
+      toast.error("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng", {
+        description: "Bạn cần có tài khoản để thực hiện thao tác này",
+        action: {
+          label: "Đăng nhập",
+          onClick: () => navigate("/login"),
+        },
+        duration: 5000,
+      });
+      return;
+    }
 
     setIsAddingToCart(true);
     try {

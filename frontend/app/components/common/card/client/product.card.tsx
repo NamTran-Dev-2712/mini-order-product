@@ -5,6 +5,9 @@ import { ShoppingCart, Eye, Package } from "lucide-react";
 import type { ProductResponse } from "~/services/product/dto/get-product.response";
 import { formatImageUrl } from "~/common/helpers/format.helper";
 import { Link } from "react-router";
+import useAuth from "~/store/auth/auth.hook";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 interface ProductCardProps {
   product: ProductResponse;
@@ -17,6 +20,9 @@ const ProductCard = ({
   onAddToCart,
   onViewDetail,
 }: ProductCardProps) => {
+  const auth = useAuth();
+  const navigate = useNavigate();
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -26,6 +32,24 @@ const ProductCard = ({
 
   const isOutOfStock = product.stockQuantity === 0;
   const isLowStock = product.stockQuantity > 0 && product.stockQuantity < 10;
+
+  const handleAddToCart = (product: ProductResponse) => {
+    // Check if user is authenticated
+    if (!auth.isLogin) {
+      toast.error("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng", {
+        description: "Bạn cần có tài khoản để thực hiện thao tác này",
+        action: {
+          label: "Đăng nhập",
+          onClick: () => navigate("/login"),
+        },
+        duration: 5000,
+      });
+      return;
+    }
+
+    // Call the original onAddToCart if authenticated
+    onAddToCart?.(product);
+  };
 
   return (
     <Card className="group overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
@@ -85,7 +109,7 @@ const ProductCard = ({
                 className="rounded-full"
                 onClick={(e) => {
                   e.preventDefault();
-                  onAddToCart?.(product);
+                  handleAddToCart(product);
                 }}
               >
                 <ShoppingCart className="h-4 w-4" />
@@ -133,7 +157,7 @@ const ProductCard = ({
         <Button
           className="w-full"
           disabled={isOutOfStock || !product.isActive}
-          onClick={() => onAddToCart?.(product)}
+          onClick={() => handleAddToCart(product)}
         >
           {isOutOfStock ? (
             "Hết hàng"

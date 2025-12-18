@@ -1,4 +1,4 @@
-import { Github, Mail, Facebook } from "lucide-react";
+import { Github, Mail, Facebook, ArrowLeft } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -60,6 +60,17 @@ const Login = () => {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-gray-50 to-gray-100 px-4">
       <Card className="w-full max-w-md shadow-lg rounded-2xl">
         <CardHeader>
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/")}
+              className="h-8 w-8"
+              title="Quay về trang chủ"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </div>
           <h1 className="text-2xl font-bold text-center">Đăng nhập</h1>
           <p className="text-sm text-muted-foreground text-center mt-1">
             Chào mừng bạn quay lại 👋
