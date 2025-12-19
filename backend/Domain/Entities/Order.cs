@@ -38,7 +38,14 @@ public class Order
 
     [Column("create_at")]
     public DateTime CreateAt { get; set; } = DateTime.UtcNow;
-
+    [Column("confirm_at")]
+    public DateTime? ConfirmAt { get; set; }
+    [Column("ship_at")]
+    public DateTime? ShipAt { get; set; }
+    [Column("complete_at")]
+    public DateTime? CompleteAt { get; set; }
+    [Column("cancel_at")]
+    public DateTime? CancelAt { get; set; }
     [Column("update_at")]
     public DateTime? UpdateAt { get; set; }
 

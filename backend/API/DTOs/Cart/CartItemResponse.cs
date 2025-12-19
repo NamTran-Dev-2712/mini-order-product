@@ -9,6 +9,7 @@ public class CartItemResponse
     public int Quantity { get; set; }
     public decimal TotalPrice { get; set; }
     public int StockQuantity { get; set; }
+    public int MaxQuantity { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreateAt { get; set; }
 }

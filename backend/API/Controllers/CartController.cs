@@ -52,6 +52,30 @@ public class CartController : BaseController
         return Success(cartId, "Product added to cart successfully");
     }
 
+    [HttpPut("{id}/update-quantity")]
+    [Authorize(Roles = "USER")]
+    public async Task<IActionResult> UpdateCartItemQuantity(int id, [FromBody] UpdateQuantityRequest request, [FromServices] IValidator<UpdateQuantityRequest> validator)
+    {
+        var validationResult = await validator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            var modelState = new ModelStateDictionary();
+            foreach (var error in validationResult.Errors)
+            {
+                modelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            return ValidationErrors(modelState);
+        }
+
+        var userId = HttpContext.GetUserId();
+
+        if (userId == null)
+            return Unauthorized("Invalid token");
+
+        var updatedCartItemId = await _cartService.UpdateCartItemQuantityAsync(userId.Value, id, request);
+        return Success(updatedCartItemId, "Cart item quantity updated successfully");
+    }
+
     [HttpDelete("{id}/item")]
     [Authorize(Roles = "USER")]
     public async Task<IActionResult> RemoveCartItem(int id)

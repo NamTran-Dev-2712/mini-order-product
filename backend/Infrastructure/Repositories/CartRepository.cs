@@ -32,6 +32,13 @@ public class CartRepository : ICartRepository
             .FirstOrDefaultAsync(x => x.Id == cartItemId);
     }
 
+    public async Task<CartItem?> GetCartItemByIdForUpdateAsync(int cartItemId)
+    {
+        return await _context.CartItems
+            .Include(x => x.Cart)
+            .FirstOrDefaultAsync(x => x.Id == cartItemId);
+    }
+
     public async Task<CartItem?> GetCartItemByCartIdAndProductIdAsync(int cartId, int productId)
     {
         return await _context.CartItems

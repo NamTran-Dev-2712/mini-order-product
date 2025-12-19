@@ -29,6 +29,10 @@ export interface GetOrderDetailResponse {
   phone: string;
   note?: string;
   createAt: Date;
+  confirmAt?: Date;
+  shipAt?: Date;
+  completeAt?: Date;
+  cancelAt?: Date;
   updateAt?: Date;
   orderItems: OrderItemDetailResponse[];
 }

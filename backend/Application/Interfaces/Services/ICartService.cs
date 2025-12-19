@@ -4,4 +4,5 @@ public interface ICartService
     Task<GetCartResponse> GetCartAsync(int userId, GetCartRequest request);
     Task<int> RemoveCartItemAsync(int userId, int cartItemId);
     Task<int> GetTotalItemsInCartByUserIdAsync(int userId);
+    Task<int> UpdateCartItemQuantityAsync(int userId, int cartItemId, UpdateQuantityRequest request);
 }

@@ -12,6 +12,28 @@ public class OrderService : IOrderService
 
     public async Task<int> CreateOrderAsync(int userId, CreateOrderRequest request)
     {
+        // Retry logic for optimistic concurrency conflicts
+        const int maxRetries = 3;
+        int retryCount = 0;
+
+        while (retryCount < maxRetries)
+        {
+            try
+            {
+                return await CreateOrderInternalAsync(userId, request);
+            }
+            catch (DbUpdateConcurrencyException) when (retryCount < maxRetries - 1)
+            {
+                retryCount++;
+                await Task.Delay(100 * retryCount); // Exponential backoff
+            }
+        }
+
+        throw new BadRequestException("Failed to create order due to concurrent updates. Please try again.");
+    }
+
+    private async Task<int> CreateOrderInternalAsync(int userId, CreateOrderRequest request)
+    {
         // Begin transaction with Serializable isolation level for strong consistency
         // Serializable prevents: phantom reads, non-repeatable reads, dirty reads
         using var transaction = await _uow.Orders.BeginTransactionAsync();
@@ -224,6 +246,10 @@ public class OrderService : IOrderService
             Phone = order.Phone,
             Note = order.Note,
             CreateAt = order.CreateAt,
+            ConfirmAt = order.ConfirmAt,
+            ShipAt = order.ShipAt,
+            CompleteAt = order.CompleteAt,
+            CancelAt = order.CancelAt,
             UpdateAt = order.UpdateAt,
             OrderItems = orderItems
         };
@@ -238,6 +264,295 @@ public class OrderService : IOrderService
 
         // Reset cart totals
         _uow.Carts.UpdateCartTotals(cartId, 0, 0);
+    }
+
+    // Admin operations
+    public async Task<GetAdminOrdersResponse> GetOrdersForAdminAsync(GetAdminOrdersRequest request)
+    {
+        var query = _uow.Orders.GetAllOrdersQueryable();
+
+        // Filter by status
+        if (request.Status.HasValue)
+        {
+            query = query.Where(x => x.Status == request.Status.Value);
+        }
+
+        // Filter by search (username or email)
+        // Use StartsWith for better index usage (LIKE 'keyword%' instead of LIKE '%keyword%')
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var searchTerm = request.Search.Trim().ToLower();
+            query = query.Where(x => 
+                x.User!.Username.ToLower().StartsWith(searchTerm) ||
+                x.User!.Email.ToLower().StartsWith(searchTerm));
+        }
+
+        // Filter by date range
+        if (request.FromDate.HasValue)
+        {
+            query = query.Where(x => x.CreateAt >= request.FromDate.Value);
+        }
+
+        if (request.ToDate.HasValue)
+        {
+            var toDate = request.ToDate.Value.AddDays(1); // Include entire day
+            query = query.Where(x => x.CreateAt < toDate);
+        }
+
+        // Apply sorting
+        query = ApplySorting(query, request.SortBy ?? OrderSortBy.CREATE_AT_DESC);
+
+        // Get total count
+        var total = await query.CountAsync();
+
+        // Apply pagination
+        int page = request.Page ?? 1;
+        int limit = request.Limit ?? 10;
+        query = query.Skip((page - 1) * limit).Take(limit);
+
+        // Project to DTO with User information
+        var orders = await query
+            .Include(x => x.User)
+            .Include(x => x.OrderItems)
+            .Select(x => new AdminOrderResponse
+            {
+                Id = x.Id,
+                UserId = x.UserId,
+                UserName = x.User!.FullName,
+                UserEmail = x.User!.Email,
+                TotalAmount = x.TotalAmount,
+                ShippingFee = x.ShippingFee,
+                Status = x.Status,
+                ShippingAddress = x.ShippingAddress,
+                Phone = x.Phone,
+                Note = x.Note,
+                TotalItems = x.OrderItems!.Count,
+                CreateAt = x.CreateAt,
+                UpdateAt = x.UpdateAt
+            }).ToArrayAsync();
+
+        return new GetAdminOrdersResponse
+        {
+            Page = page,
+            Limit = limit,
+            Total = total,
+            Orders = orders
+        };
+    }
+
+    public async Task<GetOrderDetailResponse> GetOrderDetailForAdminAsync(int orderId)
+    {
+        var order = await _uow.Orders.GetOrderByIdWithItemsAsync(orderId);
+
+        if (order == null)
+            throw new NotFoundException("Order not found");
+
+        var orderItems = order.OrderItems?.Select(x => new OrderItemDetailResponse
+        {
+            Id = x.Id,
+            ProductId = x.ProductId,
+            ProductName = x.Product!.Name,
+            ProductSlug = x.Product.Slug,
+            ProductImage = x.Product.Image,
+            Quantity = x.Quantity,
+            Price = x.Price,
+            TotalPrice = x.TotalPrice
+        }).ToArray() ?? Array.Empty<OrderItemDetailResponse>();
+
+        return new GetOrderDetailResponse
+        {
+            Id = order.Id,
+            UserId = order.UserId,
+            TotalAmount = order.TotalAmount,
+            ShippingFee = order.ShippingFee,
+            Status = order.Status.ToString(),
+            ShippingAddress = order.ShippingAddress,
+            Phone = order.Phone,
+            Note = order.Note,
+            CreateAt = order.CreateAt,
+            ConfirmAt = order.ConfirmAt,
+            ShipAt = order.ShipAt,
+            CompleteAt = order.CompleteAt,
+            CancelAt = order.CancelAt,
+            UpdateAt = order.UpdateAt,
+            OrderItems = orderItems
+        };
+    }
+
+    public async Task<int> UpdateOrderStatusByAdminAsync(int orderId, UpdateOrderStatusRequest request)
+    {
+        using var transaction = await _uow.Orders.BeginTransactionAsync();
+
+        try
+        {
+            var order = await _uow.Orders.GetOrderByIdWithItemsAsync(orderId);
+
+            if (order == null)
+                throw new NotFoundException("Order not found");
+
+            // Cannot update cancelled orders
+            if (order.Status == OrderStatus.CANCELLED)
+                throw new BadRequestException("Cannot update cancelled order");
+
+            // Validate that status has not been set before (each status can only be set once)
+            ValidateStatusNotAlreadySet(order, request.Status);
+
+            // Validate status transition
+            if (!IsValidStatusTransition(order.Status, request.Status))
+                throw new BadRequestException($"Cannot change status from {order.Status} to {request.Status}");
+
+            var oldStatus = order.Status;
+            order.Status = request.Status;
+            order.UpdateAt = DateTime.UtcNow;
+
+            // Set timestamp for the new status
+            SetStatusTimestamp(order, request.Status);
+
+            if (!string.IsNullOrEmpty(request.Note))
+            {
+                order.Note = order.Note + $" [Admin: {request.Note}]";
+            }
+
+            _uow.Orders.UpdateOrder(order);
+
+            // If admin cancels order, restore product stock
+            if (request.Status == OrderStatus.CANCELLED)
+            {
+                await RestoreProductStockAsync(order);
+            }
+
+            await _uow.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return order.Id;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<int> CancelOrderByUserAsync(int userId, int orderId)
+    {
+        using var transaction = await _uow.Orders.BeginTransactionAsync();
+
+        try
+        {
+            var order = await _uow.Orders.GetOrderByIdWithItemsAsync(orderId);
+
+            if (order == null)
+                throw new NotFoundException("Order not found");
+
+            // Security check: Verify order belongs to user
+            if (order.UserId != userId)
+                throw new UnauthorizedAccessException("You don't have permission to cancel this order");
+
+            // Only allow cancellation of PENDING orders
+            if (order.Status != OrderStatus.PENDING)
+                throw new BadRequestException("Only pending orders can be cancelled. Please contact admin for other statuses.");
+
+            // User can only cancel PENDING orders, so CancelAt should not be set yet
+            if (order.CancelAt.HasValue)
+                throw new BadRequestException("This order has already been cancelled");
+
+            order.Status = OrderStatus.CANCELLED;
+            order.CancelAt = DateTime.UtcNow;
+            order.UpdateAt = DateTime.UtcNow;
+
+            _uow.Orders.UpdateOrder(order);
+
+            // Restore product stock
+            await RestoreProductStockAsync(order);
+
+            await _uow.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return order.Id;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    // Helper methods
+    private void ValidateStatusNotAlreadySet(Order order, OrderStatus newStatus)
+    {
+        // Validate that status timestamp has not been set (each status can only be confirmed once)
+        switch (newStatus)
+        {
+            case OrderStatus.CONFIRMED:
+                if (order.ConfirmAt.HasValue)
+                    throw new BadRequestException("Order has already been confirmed");
+                break;
+            case OrderStatus.SHIPPING:
+                if (order.ShipAt.HasValue)
+                    throw new BadRequestException("Order has already been marked as shipping");
+                break;
+            case OrderStatus.COMPLETED:
+                if (order.CompleteAt.HasValue)
+                    throw new BadRequestException("Order has already been completed");
+                break;
+            case OrderStatus.CANCELLED:
+                if (order.CancelAt.HasValue)
+                    throw new BadRequestException("Order has already been cancelled");
+                break;
+        }
+    }
+
+    private void SetStatusTimestamp(Order order, OrderStatus status)
+    {
+        var now = DateTime.UtcNow;
+        switch (status)
+        {
+            case OrderStatus.CONFIRMED:
+                order.ConfirmAt = now;
+                break;
+            case OrderStatus.SHIPPING:
+                order.ShipAt = now;
+                break;
+            case OrderStatus.COMPLETED:
+                order.CompleteAt = now;
+                break;
+            case OrderStatus.CANCELLED:
+                order.CancelAt = now;
+                break;
+        }
+    }
+
+    private bool IsValidStatusTransition(OrderStatus currentStatus, OrderStatus newStatus)
+    {
+        // Define valid status transitions
+        return currentStatus switch
+        {
+            OrderStatus.PENDING => newStatus == OrderStatus.CONFIRMED || newStatus == OrderStatus.CANCELLED,
+            OrderStatus.CONFIRMED => newStatus == OrderStatus.SHIPPING || newStatus == OrderStatus.CANCELLED,
+            OrderStatus.SHIPPING => newStatus == OrderStatus.COMPLETED || newStatus == OrderStatus.CANCELLED,
+            OrderStatus.COMPLETED => false, // Cannot change completed orders
+            OrderStatus.CANCELLED => false, // Cannot change cancelled orders
+            _ => false
+        };
+    }
+
+    private async Task RestoreProductStockAsync(Order order)
+    {
+        if (order.OrderItems == null || !order.OrderItems.Any())
+            return;
+
+        // Sort by ProductId to prevent deadlocks
+        var sortedOrderItems = order.OrderItems.OrderBy(x => x.ProductId).ToList();
+
+        foreach (var item in sortedOrderItems)
+        {
+            var product = await _uow.Products.GetByIdAsync(item.ProductId);
+            if (product != null)
+            {
+                product.StockQuantity += item.Quantity;
+                _uow.Products.UpdateProduct(product);
+            }
+        }
     }
 
     private IQueryable<Order> ApplySorting(IQueryable<Order> query, OrderSortBy sortBy)

@@ -64,4 +64,17 @@ public class OrderController : BaseController
         var response = await _orderService.GetOrderDetailAsync(userId.Value, id);
         return Success(response);
     }
+
+    [HttpPut("{id}/cancel")]
+    [Authorize(Roles = "USER")]
+    public async Task<IActionResult> CancelOrder(int id)
+    {
+        var userId = HttpContext.GetUserId();
+
+        if (userId == null)
+            return Unauthorized("Invalid token");
+
+        var orderId = await _orderService.CancelOrderByUserAsync(userId.Value, id);
+        return Success(orderId, "Order cancelled successfully");
+    }
 }

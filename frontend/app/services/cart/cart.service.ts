@@ -65,4 +65,26 @@ export const cartService = {
       };
     }
   },
+
+  updateCartItemQuantity: async (
+    cartItemId: number,
+    quantity: number,
+  ): Promise<ApiResponse<boolean | null>> => {
+    try {
+      const res = await api.put<ApiResponse<boolean | null>>(
+        `/cart/${cartItemId}/update-quantity`,
+        { quantity },
+      );
+      return res.data;
+    } catch (error) {
+      const err = error as ApiResponseError;
+
+      return {
+        success: false,
+        message: err.message,
+        data: null,
+        errors: err.errors,
+      };
+    }
+  },
 };

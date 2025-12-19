@@ -148,6 +148,7 @@ public class CartService : ICartService
             Quantity = x.Quantity,
             TotalPrice = x.TotalPrice,
             StockQuantity = x.Product.StockQuantity,
+            MaxQuantity = x.Product.StockQuantity,
             IsActive = x.Product.IsActive,
             CreateAt = x.CreateAt
         }).ToArrayAsync();
@@ -231,5 +232,55 @@ public class CartService : ICartService
     public Task<int> GetTotalItemsInCartByUserIdAsync(int userId)
     {
         return _uow.Carts.GetTotalItemsInCartByUserIdAsync(userId);
+    }
+
+    public async Task<int> UpdateCartItemQuantityAsync(int userId, int cartItemId, UpdateQuantityRequest request)
+    {
+        // Load cart item WITH tracking for update, includes Cart for ownership check
+        var cartItem = await _uow.Carts.GetCartItemByIdForUpdateAsync(cartItemId);
+
+        if (cartItem == null)
+            throw new NotFoundException("Cart item not found");
+
+        if (cartItem.Cart == null)
+            throw new NotFoundException("Cart not found");
+
+        // Security check: Verify the cart item belongs to the user
+        if (cartItem.Cart.UserId != userId)
+            throw new UnauthorizedAccessException("You don't have permission to update this item");
+
+        var product = await _uow.Products.GetByIdAsync(cartItem.ProductId);
+
+        if (product == null)
+            throw new NotFoundException("Product not found");
+
+        if (request.Quantity > product.StockQuantity)
+            throw new BadRequestException($"Insufficient stock. Available: {product.StockQuantity}");
+
+        using var transaction = await _uow.Carts.BeginTransactionAsync();
+        try
+        {
+            cartItem.Quantity = request.Quantity;
+            cartItem.TotalPrice = cartItem.Price * request.Quantity;
+            cartItem.UpdateAt = DateTime.UtcNow;
+
+            _uow.Carts.UpdateCartItem(cartItem);
+
+            // Save cart item changes first
+            await _uow.SaveChangesAsync();
+
+            // Recalculate cart totals after saving cart items
+            await RecalculateCartTotalsAsync(cartItem.CartId);
+
+            await _uow.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return cartItem.Id;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 }

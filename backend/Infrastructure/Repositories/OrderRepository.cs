@@ -34,6 +34,12 @@ public class OrderRepository : IOrderRepository
             .Where(x => x.UserId == userId);
     }
 
+    public IQueryable<Order> GetAllOrdersQueryable()
+    {
+        return _context.Orders
+            .AsNoTracking();
+    }
+
     public void CreateOrder(Order order)
     {
         _context.Orders.Add(order);
@@ -42,6 +48,11 @@ public class OrderRepository : IOrderRepository
     public void CreateOrderItem(OrderItem orderItem)
     {
         _context.OrderItems.Add(orderItem);
+    }
+
+    public void UpdateOrder(Order order)
+    {
+        _context.Orders.Update(order);
     }
 
     public async Task<IDbContextTransaction> BeginTransactionAsync()

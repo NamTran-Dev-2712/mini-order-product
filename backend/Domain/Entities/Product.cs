@@ -41,6 +41,10 @@ public class Product
 
     [Column("is_deleted")]
     public bool IsDeleted { get; set; } = false;
+    
+    [Column("version")]
+    [ConcurrencyCheck]
+    public int Version { get; set; } = 1;
 
     [Column("create_at")]
     public DateTime CreateAt { get; set; } = DateTime.UtcNow;

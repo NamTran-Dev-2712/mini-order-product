@@ -173,6 +173,18 @@ namespace _.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("CancelAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancel_at");
+
+                    b.Property<DateTime?>("CompleteAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("complete_at");
+
+                    b.Property<DateTime?>("ConfirmAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirm_at");
+
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("create_at");
@@ -187,6 +199,10 @@ namespace _.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("phone");
+
+                    b.Property<DateTime?>("ShipAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ship_at");
 
                     b.Property<string>("ShippingAddress")
                         .IsRequired()
@@ -324,6 +340,11 @@ namespace _.Migrations
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("update_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("Id");
 
