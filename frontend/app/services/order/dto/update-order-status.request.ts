@@ -1,6 +1,6 @@
 import type { OrderStatus } from "~/types/entities/order.types";
 
 export interface UpdateOrderStatusRequest {
-  status: OrderStatus;
+  status: number;
   note?: string;
 }

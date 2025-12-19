@@ -37,7 +37,8 @@ export const useCart = ({
       const hasMore = lastPage.page * lastPage.limit < lastPage.total;
       return hasMore ? lastPage.page + 1 : undefined;
     },
-    staleTime: 1000 * 60 * 2, // 2 minutes
+    staleTime: 0, // Always refetch to ensure fresh data
+    refetchOnMount: "always", // Always refetch when component mounts
     retry: 1,
   });
 };
@@ -49,6 +50,37 @@ export const useRemoveCartItem = () => {
     mutationFn: (cartItemId: number) => cartService.removeCartItem(cartItemId),
     onSuccess: async () => {
       // Invalidate all cart queries to refetch
+      await queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+  });
+};
+
+export const useAddToCart = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: { productId: number; quantity: number }) =>
+      cartService.addToCart(data),
+    onSuccess: async () => {
+      // Invalidate all cart queries to refetch when adding to cart
+      await queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+  });
+};
+
+export const useUpdateCartItemQuantity = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      cartItemId,
+      quantity,
+    }: {
+      cartItemId: number;
+      quantity: number;
+    }) => cartService.updateCartItemQuantity(cartItemId, quantity),
+    onSuccess: async () => {
+      // Invalidate all cart queries to refetch after updating quantity
       await queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });

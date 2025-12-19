@@ -6,7 +6,7 @@ public class AdminOrderResponse
     public string UserEmail { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal ShippingFee { get; set; }
-    public OrderStatus Status { get; set; }
+    public string Status { get; set; }
     public string ShippingAddress { get; set; }
     public string Phone { get; set; }
     public string? Note { get; set; }

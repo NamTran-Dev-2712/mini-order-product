@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Menu,
   X,
+  ShoppingBag,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
@@ -48,6 +49,11 @@ const navItems: NavItem[] = [
         icon: Tag,
       },
     ],
+  },
+  {
+    title: "Đơn hàng",
+    href: "/admin/orders",
+    icon: ShoppingBag,
   },
   {
     title: "Cài đặt",

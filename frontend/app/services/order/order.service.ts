@@ -117,7 +117,7 @@ export const orderService = {
     data: UpdateOrderStatusRequest,
   ): Promise<ApiResponse<null>> => {
     try {
-      const res = await api.patch<ApiResponse<null>>(
+      const res = await api.put<ApiResponse<null>>(
         `/admin/order/${id}/status`,
         data,
       );
@@ -136,7 +136,7 @@ export const orderService = {
 
   cancelOrderByUser: async (id: number): Promise<ApiResponse<null>> => {
     try {
-      const res = await api.patch<ApiResponse<null>>(`/order/${id}/cancel`);
+      const res = await api.put<ApiResponse<null>>(`/order/${id}/cancel`);
       return res.data;
     } catch (error) {
       const err = error as ApiResponseError;

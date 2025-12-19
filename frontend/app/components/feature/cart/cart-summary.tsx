@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { Badge } from "~/components/ui/badge";
-import { ShoppingCart, CreditCard, Truck, Tag } from "lucide-react";
+import { ShoppingCart, CreditCard, Truck, Tag, Package } from "lucide-react";
 import { formatCurrency } from "~/common/helpers/format.helper";
 
 interface CartSummaryProps {
@@ -10,6 +10,7 @@ interface CartSummaryProps {
   totalPrice: number;
   onCheckout?: () => void;
   isCheckingOut?: boolean;
+  isUpdating?: boolean;
 }
 
 const CartSummary = ({
@@ -17,6 +18,7 @@ const CartSummary = ({
   totalPrice,
   onCheckout,
   isCheckingOut = false,
+  isUpdating = false,
 }: CartSummaryProps) => {
   const shippingFee = totalPrice > 500000 ? 0 : 30000; // Free shipping over 500k
   const discount = 0; // Placeholder for discount logic
@@ -107,10 +109,14 @@ const CartSummary = ({
             size="lg"
             className="w-full"
             onClick={onCheckout}
-            disabled={isCheckingOut || totalItems === 0}
+            disabled={isCheckingOut || totalItems === 0 || isUpdating}
           >
             <CreditCard className="h-5 w-5 mr-2" />
-            {isCheckingOut ? "Đang xử lý..." : "Thanh toán"}
+            {isUpdating
+              ? "Đang cập nhật..."
+              : isCheckingOut
+                ? "Đang xử lý..."
+                : "Thanh toán"}
           </Button>
 
           {/* Payment Methods */}
@@ -140,7 +146,7 @@ const CartSummary = ({
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex items-start gap-3">
-            <div className="h-8 w-8 rounded-full bg-green-500/10 flex items-center justify-center flex-shrink-0">
+            <div className="h-8 w-8 rounded-full bg-green-500/10 flex items-center justify-center shrink-0">
               <Truck className="h-4 w-4 text-green-600" />
             </div>
             <div className="flex-1">
@@ -152,7 +158,7 @@ const CartSummary = ({
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="h-8 w-8 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+            <div className="h-8 w-8 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0">
               <CreditCard className="h-4 w-4 text-blue-600" />
             </div>
             <div className="flex-1">
@@ -164,7 +170,7 @@ const CartSummary = ({
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="h-8 w-8 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+            <div className="h-8 w-8 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0">
               <ShoppingCart className="h-4 w-4 text-purple-600" />
             </div>
             <div className="flex-1">

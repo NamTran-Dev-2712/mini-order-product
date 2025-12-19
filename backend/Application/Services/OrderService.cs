@@ -288,15 +288,17 @@ public class OrderService : IOrderService
         }
 
         // Filter by date range
+        // Convert to UTC to satisfy PostgreSQL timestamp with time zone requirement
         if (request.FromDate.HasValue)
         {
-            query = query.Where(x => x.CreateAt >= request.FromDate.Value);
+            var fromDateUtc = DateTime.SpecifyKind(request.FromDate.Value, DateTimeKind.Utc);
+            query = query.Where(x => x.CreateAt >= fromDateUtc);
         }
 
         if (request.ToDate.HasValue)
         {
-            var toDate = request.ToDate.Value.AddDays(1); // Include entire day
-            query = query.Where(x => x.CreateAt < toDate);
+            var toDateUtc = DateTime.SpecifyKind(request.ToDate.Value.AddDays(1), DateTimeKind.Utc);
+            query = query.Where(x => x.CreateAt < toDateUtc);
         }
 
         // Apply sorting
@@ -322,7 +324,7 @@ public class OrderService : IOrderService
                 UserEmail = x.User!.Email,
                 TotalAmount = x.TotalAmount,
                 ShippingFee = x.ShippingFee,
-                Status = x.Status,
+                Status = x.Status.ToString(),
                 ShippingAddress = x.ShippingAddress,
                 Phone = x.Phone,
                 Note = x.Note,

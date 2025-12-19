@@ -43,13 +43,17 @@ export interface GetAdminOrdersResponse extends BaseResponse {
 export interface AdminOrderDetailResponse {
   id: number;
   userId: number;
-  totalMount: number;
+  totalAmount: number;
   shippingFee: number;
   status: OrderStatus;
   shippingAddress: string;
   phone: string;
   note?: string;
   createAt: string;
+  confirmAt?: string;
+  shipAt?: string;
+  completeAt?: string;
+  cancelAt?: string;
   updateAt?: string;
   orderItems: OrderItemDetailResponse[];
 }

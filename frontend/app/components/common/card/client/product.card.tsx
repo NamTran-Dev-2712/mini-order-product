@@ -8,20 +8,20 @@ import { Link } from "react-router";
 import useAuth from "~/store/auth/auth.hook";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { cartService } from "~/services/cart/cart.service";
+import { getFirstErrorMessage } from "~/common/helpers/get-err-mess.api";
+import { useState } from "react";
+import { Spinner } from "~/components/ui/spinner";
 
 interface ProductCardProps {
   product: ProductResponse;
-  onAddToCart?: (product: ProductResponse) => void;
   onViewDetail?: (product: ProductResponse) => void;
 }
 
-const ProductCard = ({
-  product,
-  onAddToCart,
-  onViewDetail,
-}: ProductCardProps) => {
+const ProductCard = ({ product, onViewDetail }: ProductCardProps) => {
   const auth = useAuth();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("vi-VN", {
@@ -33,7 +33,7 @@ const ProductCard = ({
   const isOutOfStock = product.stockQuantity === 0;
   const isLowStock = product.stockQuantity > 0 && product.stockQuantity < 10;
 
-  const handleAddToCart = (product: ProductResponse) => {
+  const handleAddToCart = async (product: ProductResponse) => {
     // Check if user is authenticated
     if (!auth.isLogin) {
       toast.error("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng", {
@@ -47,8 +47,35 @@ const ProductCard = ({
       return;
     }
 
-    // Call the original onAddToCart if authenticated
-    onAddToCart?.(product);
+    setLoading(true);
+    try {
+      const response = await cartService.addToCart({
+        productId: product.id,
+        quantity: 1,
+      });
+
+      if (response.success) {
+        toast.success(`Đã thêm ${1} sản phẩm vào giỏ hàng`, {
+          description: `${product.name}`,
+          duration: 3000,
+        });
+      } else {
+        const errorMessage = response.errors
+          ? getFirstErrorMessage(response as any) || response.message
+          : response.message;
+        toast.error("Không thể thêm vào giỏ hàng", {
+          description: errorMessage || "Vui lòng thử lại sau",
+          duration: 4000,
+        });
+      }
+    } catch (error) {
+      toast.error("Đã xảy ra lỗi", {
+        description: "Không thể kết nối đến server. Vui lòng thử lại sau.",
+        duration: 4000,
+      });
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -156,11 +183,13 @@ const ProductCard = ({
       <CardFooter className="p-4 pt-0">
         <Button
           className="w-full"
-          disabled={isOutOfStock || !product.isActive}
+          disabled={isOutOfStock || !product.isActive || loading}
           onClick={() => handleAddToCart(product)}
         >
           {isOutOfStock ? (
             "Hết hàng"
+          ) : loading ? (
+            <Spinner></Spinner>
           ) : (
             <>
               <ShoppingCart className="h-4 w-4 mr-2" />

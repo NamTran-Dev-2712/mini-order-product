@@ -22,6 +22,7 @@ import { useNavigate } from "react-router";
 const CartView = () => {
   const [sortBy, setSortBy] = useState<CartSortBy>(CartSortBy.CREATE_AT_DESC);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [pendingUpdates, setPendingUpdates] = useState(0);
   const observerTarget = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -102,8 +103,42 @@ const CartView = () => {
   };
 
   const handleCheckout = () => {
+    // Check if there are pending updates
+    if (pendingUpdates > 0) {
+      toast.warning("Vui lòng đợi cập nhật số lượng hoàn tất", {
+        description: "Đang cập nhật số lượng sản phẩm...",
+        duration: 3000,
+      });
+      return;
+    }
+
+    // Check if any items have issues
+    const hasIssues = allItems.some(
+      (item) =>
+        !item.isActive ||
+        item.stockQuantity === 0 ||
+        item.quantity > item.stockQuantity,
+    );
+
+    if (hasIssues) {
+      toast.error("Có sản phẩm không hợp lệ trong giỏ hàng", {
+        description:
+          "Vui lòng xóa hoặc cập nhật các sản phẩm hết hàng/ngừng bán",
+        duration: 4000,
+      });
+      return;
+    }
+
     // Navigate to checkout page
     navigate("/order/checkout");
+  };
+
+  const handleQuantityUpdateStart = () => {
+    setPendingUpdates((prev) => prev + 1);
+  };
+
+  const handleQuantityUpdateEnd = () => {
+    setPendingUpdates((prev) => Math.max(0, prev - 1));
   };
 
   const scrollToTop = () => {
@@ -216,6 +251,8 @@ const CartView = () => {
                   key={item.id}
                   item={item}
                   onRemove={handleRemoveItem}
+                  onQuantityUpdateStart={handleQuantityUpdateStart}
+                  onQuantityUpdateEnd={handleQuantityUpdateEnd}
                   isRemoving={removeCartItemMutation.isPending}
                 />
               ))}
@@ -249,6 +286,7 @@ const CartView = () => {
               totalItems={totalItems}
               totalPrice={totalPrice}
               onCheckout={handleCheckout}
+              isUpdating={pendingUpdates > 0}
             />
           )}
         </div>

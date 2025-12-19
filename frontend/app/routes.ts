@@ -59,6 +59,11 @@ export default [
             // categories
             route("categories", "./routes/admin/categories.tsx"),
           ]),
+
+          // orders
+          ...prefix("orders", [
+            index("./routes/admin/order/order.management.tsx"),
+          ]),
         ]),
       ]),
     ]),

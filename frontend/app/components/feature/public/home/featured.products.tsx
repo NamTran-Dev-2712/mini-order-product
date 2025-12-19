@@ -71,7 +71,6 @@ const FeaturedProducts = () => {
               <ProductCard
                 key={product.id}
                 product={product}
-                onAddToCart={handleAddToCart}
                 onViewDetail={handleViewDetail}
               />
             ))}

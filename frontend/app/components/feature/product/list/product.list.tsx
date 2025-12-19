@@ -159,7 +159,6 @@ const ProductList = () => {
       {!isLoading && productsData && productsData.products?.length > 0 && (
         <ProductListItem
           products={productsData.products}
-          onAddToCart={handleAddToCart}
           onViewDetail={handleViewDetail}
         />
       )}
