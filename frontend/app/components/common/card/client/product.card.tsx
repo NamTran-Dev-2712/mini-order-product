@@ -3,7 +3,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { ShoppingCart, Eye, Package } from "lucide-react";
 import type { ProductResponse } from "~/services/product/dto/get-product.response";
-import { formatImageUrl } from "~/common/helpers/format.helper";
+import { formatCurrency, formatImageUrl } from "~/common/helpers/format.helper";
 import { Link } from "react-router";
 import useAuth from "~/store/auth/auth.hook";
 import { useNavigate } from "react-router";
@@ -22,13 +22,6 @@ const ProductCard = ({ product, onViewDetail }: ProductCardProps) => {
   const auth = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(price);
-  };
 
   const isOutOfStock = product.stockQuantity === 0;
   const isLowStock = product.stockQuantity > 0 && product.stockQuantity < 10;
@@ -163,7 +156,7 @@ const ProductCard = ({ product, onViewDetail }: ProductCardProps) => {
         {/* Price */}
         <div className="flex items-baseline gap-2">
           <span className="text-xl font-bold text-primary">
-            {formatPrice(product.price)}
+            {formatCurrency(product.price)}
           </span>
         </div>
 
