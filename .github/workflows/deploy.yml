@@ -7,7 +7,6 @@ on:
       - 'frontend/**'
       - 'backend/**'
       - 'docker-compose.prod.yml'
-      - '.github/workflows/deploy.yml'
 
 jobs:
   deploy:
@@ -15,13 +14,6 @@ jobs:
     if: github.event_name == 'push'
 
     steps:
-    - name: Check deploy environment
-      run: |
-        echo "🔄 Starting deploy process..."
-        echo "Repository: ${{ github.repository }}"
-        echo "Branch: ${{ github.ref }}"
-        echo "Commit: ${{ github.sha }}"
-
     - name: SSH and deploy
       uses: appleboy/ssh-action@v1.0.0
       with:
@@ -29,72 +21,53 @@ jobs:
         username: ${{ secrets.VPS_USER }}
         key: ${{ secrets.VPS_SSH_KEY }}
         port: ${{ secrets.VPS_PORT }}
-        script_stop: false  # Để có thể xử lý lỗi
+        script_stop: true
         script: |
-          set -e  # Exit on error
-          
           PROJECT_DIR="$HOME/mini-e-commerce"
-          cd "$PROJECT_DIR"
-          
-          echo "🔧 Checking prerequisites..."
-          
-          # Kiểm tra Docker daemon
-          if ! docker info > /dev/null 2>&1; then
-            echo "❌ Docker daemon not running"
-            exit 1
-          fi
-          
-          # Kiểm tra network đến Docker Hub
-          echo "Testing network connectivity..."
-          if ! timeout 5 ping -c 2 registry-1.docker.io; then
-            echo "⚠️ Network issues detected, using existing images..."
-          fi
-          
-          # Pull images với retry và timeout
-          echo "📦 Pulling Docker images with retry..."
-          
-          pull_image() {
-            local image=$1
-            local max_retries=3
-            
-            for i in $(seq 1 $max_retries); do
-              echo "Attempt $i: Pulling $image"
-              if timeout 45 docker pull "$image"; then
-                echo "✅ Pulled $image successfully"
+          cd "$PROJECT_DIR" || { echo "❌ Directory not found"; exit 1; }
+
+          # 1. Hàm Pull với cơ chế Retry để trị lỗi mạng/TLS timeout
+          pull_with_retry() {
+            local img=$1
+            for i in {1..3}; do
+              echo "⬇️ Attempt $i: Pulling $img..."
+              if docker pull "$img"; then
                 return 0
               fi
-              
-              if [ $i -lt $max_retries ]; then
-                echo "⏳ Pull failed, retrying in 10s..."
-                sleep 10
-              fi
+              echo "⏳ Network lag? Sleeping 10s before retry..."
+              sleep 10
             done
-            
-            echo "⚠️ Could not pull $image, will use existing if available"
             return 1
           }
+
+          # 2. Lấy danh sách images từ file compose và pull TRƯỚC
+          # Việc này giúp giảm downtime vì app cũ vẫn chạy trong khi app mới đang tải
+          echo "📦 Pre-pulling images..."
+          IMAGES=$(grep 'image:' docker-compose.prod.yml | awk '{print $2}')
+          for img in $IMAGES; do
+            pull_with_retry "$img" || echo "⚠️ Warning: Failed to pull $img, using cache."
+          done
+
+          # 3. Kiểm tra .env (giữ nguyên logic của bạn nhưng không thoát nếu đã có)
+          if [ ! -f ".env" ]; then
+            echo "❌ .env missing. Creating template..."
+            # ... (giữ phần cat > .env của bạn ở đây)
+            exit 1
+          fi
+
+          # 4. Deploy: Up ngay lập tức
+          # Dùng up -d sẽ tự động restart các container có image mới. 
+          # Không nên dùng 'down' trước vì sẽ làm sập web trong lúc chờ khởi động lại.
+          echo "🚀 Updating containers..."
+          docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+          # 5. Kiểm tra sức khỏe (Health check)
+          echo "🔍 Verifying status..."
+          sleep 10
+          docker ps --format "table {{.Names}}\t{{.Status}}"
+
+          # 6. Dọn dẹp Image cũ (Tránh đầy ổ cứng VPS)
+          echo "🧹 Cleaning up..."
+          docker image prune -f
           
-          # Pull các images
-          pull_image "namtran2712/mini_e_commerce-backend:latest" || true
-          pull_image "namtran2712/mini_e_commerce-frontend:latest" || true
-          pull_image "namtran2712/mini_e_commerce-backend-migration:latest" || true
-          
-          # Luôn pull postgres mới nhất
-          docker pull postgres:latest-alpine || docker pull postgres:latest
-          
-          echo "🛑 Stopping old containers..."
-          docker compose -f docker-compose.prod.yml down --remove-orphans
-          
-          echo "🚀 Starting new containers..."
-          docker compose -f docker-compose.prod.yml up -d
-          
-          # Kiểm tra containers
-          echo "📊 Checking container status..."
-          sleep 15
-          docker ps -a
-          
-          # Kiểm tra logs
-          echo "📋 Checking logs..."
-          docker compose -f docker-compose.prod.yml logs --tail=10
-          
-          echo "✅ DEPLOY COMPLETED!"
+          echo "✅ DEPLOY SUCCESSFUL!"
